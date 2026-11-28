@@ -68,7 +68,7 @@
   --shadow-4:  0 24px 64px rgba(0,0,0,.22), 0 6px 18px rgba(0,0,0,.12);
 
   /* Motion */
-  --spring:  cubic-bezier(0.34,1.56,0.64,1);
+  --spring:  cubic-bezier(.2,.8,.2,1);
   --ease-out: cubic-bezier(0.25,0.46,0.45,0.94);
   --ease-in-out: cubic-bezier(0.46,0.03,0.52,0.96);
 }
@@ -2860,6 +2860,28 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 @keyframes rcIn{from{transform:translate(-50%,-115%)}to{transform:translate(-50%,0)}}
 @keyframes rcOut{from{transform:translate(-50%,0)}to{transform:translate(-50%,-115%)}}
 
+
+/* ══ NEU 2: Tab-Icons, Scroll-Fade, Tactile, Ticket ═══════ */
+.tab-icon svg{width:22px;height:22px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.sfade{--ft:0px;--fb:0px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
+.sfade.fade-t{--ft:22px}
+.sfade.fade-b{--fb:22px}
+
+.btn-bestellmenu,.btn-modal-ok,.btn-load,.btn-add-confirm,.btn-do-print{
+  box-shadow:0 3px 0 color-mix(in srgb,var(--brand) 55%,#000);
+  transition:transform .08s ease-out,box-shadow .08s ease-out,opacity .12s}
+.btn-bestellmenu:active,.btn-modal-ok:active:not(:disabled),.btn-load:active,.btn-add-confirm:active,.btn-do-print:active{
+  transform:translateY(3px);box-shadow:0 0 0 color-mix(in srgb,var(--brand) 55%,#000);opacity:1}
+.btn-modal-ok:disabled{box-shadow:none}
+
+.history-body{border-top:1.5px dashed var(--sep-opaque);position:relative}
+.history-body::before,.history-body::after{content:'';position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg-grouped);z-index:1}
+.history-body::before{left:-8px}
+.history-body::after{right:-8px}
+
 </style>
 </head>
 <body>
@@ -3000,10 +3022,10 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('bestellen')"><span class="tab-icon">📋</span><span class="tab-label">Bestellen</span></button>
-  <button class="tab-btn" onclick="switchTab('uebersicht')"><span class="tab-icon">📊</span><span class="tab-label">Übersicht</span></button>
-  <button class="tab-btn" onclick="switchTab('historie')"><span class="tab-icon">🕐</span><span class="tab-label">Historie</span></button>
-  <button class="tab-btn" onclick="switchTab('durchschnitt')"><span class="tab-icon">📈</span><span class="tab-label">Analyse</span></button>
+  <button class="tab-btn active" onclick="switchTab('bestellen')"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="tab-label">Bestellen</span></button>
+  <button class="tab-btn" onclick="switchTab('uebersicht')"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span><span class="tab-label">Übersicht</span></button>
+  <button class="tab-btn" onclick="switchTab('historie')"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span><span class="tab-label">Historie</span></button>
+  <button class="tab-btn" onclick="switchTab('durchschnitt')"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></span><span class="tab-label">Analyse</span></button>
 </div>
 </div><!-- /.app-header-group -->
 
@@ -8091,6 +8113,21 @@ if ('serviceWorker' in navigator) {
     if (n.animate) n.animate([{transform: 'translateY(5px)', opacity: .3}, {transform: 'none', opacity: 1}], {duration: 200, easing: 'ease-out'});
   }).observe(n, {childList: true, characterData: true, subtree: true});
 });
+
+
+// ═══ NEU 2: Scroll-Fade-Listen ═══
+(function () {
+  const upd = el => {
+    el.classList.toggle('fade-t', el.scrollTop > 4);
+    el.classList.toggle('fade-b', el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  };
+  const els = document.querySelectorAll('.template-list,.pm-body,.product-picker-results');
+  els.forEach(e => e.classList.add('sfade'));
+  document.addEventListener('scroll', e => {
+    if (e.target.classList && e.target.classList.contains('sfade')) upd(e.target);
+  }, true);
+  setInterval(() => els.forEach(upd), 500);
+})();
 
 init();
 runSeasonalFx();
