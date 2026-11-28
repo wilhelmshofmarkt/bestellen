@@ -2882,6 +2882,39 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 .history-body::before{left:-8px}
 .history-body::after{right:-8px}
 
+
+/* ══ NEU 3 ═══════════════════════════════════════════════ */
+/* Empfehlung: klein, dezent, nicht interaktiv */
+.item-avg-hint{font-size:.64rem;padding:0 0 1px 34px;gap:4px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.item-avg-hint .hint-tag{background:none;padding:0;font-size:.58rem;letter-spacing:.05em}
+.item-avg-hint .hint-up,.item-avg-hint .hint-down,.item-avg-hint .hint-flat{background:none;padding:0;color:var(--label-2);font-weight:600}
+
+/* Kategorien weich auf/zu */
+.cat-items{display:grid;grid-template-rows:0fr;border-top:0 solid var(--sep);transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1)}
+.category.open .cat-items{display:grid;grid-template-rows:1fr;border-top-width:.33px;animation:none}
+.cat-inner{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .28s}
+.category.open .cat-inner{visibility:visible;transition-delay:0s}
+
+/* Tab-Wechsel (View Transitions) */
+.tab-panel.active{view-transition-name:tabpanel}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(tabpanel){animation:vtOut .14s ease-in both}
+::view-transition-new(tabpanel){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+
+/* Historie wischen */
+.hswipe{position:relative;overflow:hidden}
+.hswipe-act{position:absolute;inset:0 0 0 auto;width:176px;display:flex}
+.hswipe-act button{flex:1;border:none;color:#fff;font-family:inherit;font-size:.8rem;font-weight:600;line-height:1.2}
+.hswipe-act small{font-weight:400;opacity:.8;font-size:.62rem}
+.hs-edit{background:var(--ios-blue)}
+.hs-del{background:var(--ios-red)}
+.hswipe .history-entry-header{position:relative;background:var(--bg-grouped2);touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hswipe.open .history-entry-header{transform:translateX(-176px)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -4792,35 +4825,30 @@ async function checkHolidaysAndVacations(isoDate) {
 // begrenzt auf die letzten 10 Markttage des jeweiligen Wochentags — wie gewünscht.
 function forecastNextValue(day, catid, name) {
   let pool = day ? rawHistory.filter(o => !o.deleted && o.weekday === day) : rawHistory.filter(o => !o.deleted);
-  pool = pool.slice(0, 10); // letzte 10 Märkte dieses Wochentags
-  if (pool.length < 2) return null;
-
-  const sorted = pool.slice().reverse(); // älteste zuerst, wie im Forecast-Chart
-  const vals = sorted.map(o => {
+  pool = pool.slice(0, 10); // letzte 10 Märkte
+  if (pool.length < 3) return null;
+  const vals = pool.slice().reverse().map(o => {            // älteste zuerst
     const it = (o.items || []).find(x => x.catid === catid && x.name === name);
     return it ? (it.bestellen || 0) : 0;
   });
-  if (vals.filter(v => v > 0).length < 2) return null;
-
-  const n = vals.length;
-  const xMean = (n - 1) / 2;
-  const yMean = vals.reduce((a, b) => a + b, 0) / n;
+  const n = vals.length, nz = vals.filter(v => v > 0);
+  if (nz.length < 2 || nz.length / n < 0.3) return null;     // zu selten bestellt -> keine Empfehlung
+  const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+  const cap = med(nz) * 1.75;                                // einmalige Spitzen kappen
+  const v = vals.map(x => Math.min(x, cap));
+  let level = v[0];                                          // exponentielle Glättung: Neueres zählt mehr
+  v.forEach((x, i) => { if (i) level = 0.45 * x + 0.55 * level; });
+  const r = v.slice(-6), m = r.length, xm = (m - 1) / 2, ym = r.reduce((a, b) => a + b, 0) / m;
   let num = 0, den = 0;
-  vals.forEach((y, x) => { num += (x - xMean) * (y - yMean); den += (x - xMean) ** 2; });
-  const slope = den ? num / den : 0;
-  const intercept = yMean - slope * xMean;
-
-  // Nächster Punkt (x = n) linear fortgeschrieben, mit gleitendem Durchschnitt (letzte 3) geglättet
-  const trendNext = Math.max(0, intercept + slope * n);
-  const last3 = vals.slice(-3);
-  const movingAvg = last3.reduce((a, b) => a + b, 0) / last3.length;
-  const blended = Math.round((trendNext * 0.6 + movingAvg * 0.4));
-
-  let dir = 'flat';
-  if (slope > 0.15) dir = 'up';
-  else if (slope < -0.15) dir = 'down';
-
-  return { value: Math.max(0, blended), dir, slope, n };
+  r.forEach((y, x) => { num += (x - xm) * (y - ym); den += (x - xm) ** 2; });
+  const slope = den ? num / den : 0;                         // Trend der letzten 6, nur halb gewichtet
+  const recent = vals.slice(-5);
+  let f = 0.6 * (level + 0.5 * slope) + 0.4 * med(recent);   // plus Median als Anker
+  f = Math.min(Math.max(f, Math.min(...recent) * 0.8), Math.max(...recent) * 1.2); // im Rahmen bleiben
+  const value = Math.round(f);
+  if (value <= 0) return null;
+  const rel = ym > 0 ? slope / ym : 0;
+  return { value, dir: rel > 0.08 ? 'up' : rel < -0.08 ? 'down' : 'flat', slope, n };
 }
 
 // Durchschnittlicher Lagerbestand (Bestand-Spalte) über die letzten 10 Märkte
@@ -5014,7 +5042,7 @@ function buildUI() {
         </div>
         <span class="chevron" style="color:${cat.color}">▼</span>
       </div>
-      <div class="cat-items">
+      <div class="cat-items"><div class="cat-inner">
         ${cat.noOrder ? '' : `
         <div class="col-headers">
           <span class="ch-plu"></span><span class="ch-name">Artikel</span>
@@ -5025,7 +5053,7 @@ function buildUI() {
         </div>`}
         ${allP.map(p => itemHTML(p, cat)).join('')}
         ${cat.noOrder ? '' : addFormHTML(cat.id)}
-      </div>`;
+      </div></div>`;
 
     frag.appendChild(el);
   });
@@ -5623,14 +5651,14 @@ function renderHistory(orders){
     ` : '';
 
     return `<div class="history-entry" id="${domId}">
-      <div class="history-entry-header${headerCls}" onclick="toggleHistEntry('${domId}')">
+      <div class="hswipe"><div class="hswipe-act"><button class="hs-edit" onclick="enterEditMode(${histIdx})">Bearbeiten</button><button class="hs-del" data-hold="delHist" data-arg="${histIdx}">Löschen<br><small>halten</small></button></div><div class="history-entry-header${headerCls}" onclick="toggleHistEntry('${domId}')">
         <div>
           <div class="hist-weekday">${weekdayText}</div>
           <div class="hist-created">Erstellt: ${ds}, ${ts} Uhr · ${metaParts.join(' · ')}</div>
           ${editedBadge}
         </div>
         <span class="hist-chev">▶</span>
-      </div>
+      </div></div>
       <div class="history-body">
         ${Object.entries(byCat).map(([id,cat]) => `
           <div class="hist-cat-label" style="background:${gc(id)}">${cat.name}</div>
@@ -8127,6 +8155,122 @@ if ('serviceWorker' in navigator) {
     if (e.target.classList && e.target.classList.contains('sfade')) upd(e.target);
   }, true);
   setInterval(() => els.forEach(upd), 500);
+})();
+
+
+// ═══ NEU 3: Tab-Wechsel mit View Transition ═══
+(function () {
+  const orig = switchTab;
+  switchTab = function (name) {
+    const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !rm) document.startViewTransition(() => orig(name));
+    else orig(name);
+  };
+})();
+
+// ═══ NEU 3: Zahlen hochzählen (Analyse-KPIs) ═══
+(function () {
+  const orig = updateKPIs;
+  function countUp(id) {
+    const el = document.getElementById(id); if (!el) return;
+    const m = el.textContent.match(/^(\d+)(.*)$/); if (!m) return;
+    const to = +m[1], suf = m[2];
+    if (el._last === el.textContent) return;
+    el._last = el.textContent;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || to < 2) return;
+    const t0 = performance.now(), d = 600;
+    (function f(t) {
+      const p = Math.min(1, (t - t0) / d);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf;
+      if (p < 1) requestAnimationFrame(f);
+    })(t0);
+  }
+  updateKPIs = function (o) { orig(o); countUp('kpi-total-orders'); countUp('kpi-period'); };
+})();
+
+// ═══ NEU 3: Sheets nach unten wegwischen ═══
+(function () {
+  const SEL = '.modal-sheet,.date-day-sheet,.bestellmenu-sheet,.kiemle-sheet';
+  const closers = {
+    'day-modal': () => closeModal(), 'template-modal': () => closeTemplateModal(),
+    'date-day-modal': () => closeDateDayModal(), 'bestellmenu-overlay': () => closeBestellMenu(),
+    'product-manager-overlay': () => closeProductManager(), 'kiemle-modal': () => closeKiemleMapping(),
+    'merz-modal': () => closeMerzMapping(), 'zuordnung-menu-modal': () => closeZuordnungMenu()
+  };
+  let sh = null, y0 = 0, dy = 0, t0 = 0;
+  document.addEventListener('touchstart', e => {
+    const s = e.target.closest(SEL); if (!s) return;
+    if (e.touches[0].clientY - s.getBoundingClientRect().top > 56 || s.scrollTop > 0) return; // nur am oberen Rand
+    sh = s; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+    s.style.animation = 'none'; s.style.transition = 'none';
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!sh) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    sh.style.transform = 'translateY(' + dy + 'px)';
+    e.preventDefault();
+  }, {passive: false});
+  function end() {
+    if (!sh) return;
+    const s = sh; sh = null;
+    const fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+    s.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+    if (dy > 110 || (fast && dy > 40)) {
+      s.style.transform = 'translateY(100%)';
+      setTimeout(() => {
+        const o = s.closest('.modal-overlay,#date-day-modal,.kiemle-modal,.bestellmenu-overlay');
+        if (o) { const f = closers[o.id]; if (f) f(); else o.classList.add('hidden'); }
+        s.style.transition = ''; s.style.transform = ''; s.style.animation = '';
+      }, 210);
+    } else {
+      s.style.transform = '';
+      setTimeout(() => { s.style.transition = ''; }, 230);
+    }
+  }
+  document.addEventListener('touchend', end);
+  document.addEventListener('touchcancel', end);
+})();
+
+// ═══ NEU 3: Historie nach links wischen ═══
+(function () {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, hdr = null;
+  document.addEventListener('touchstart', e => {
+    hdr = e.target.closest('.hswipe .history-entry-header'); if (!hdr) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0;
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!hdr) return; dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+  }, {passive: true});
+  document.addEventListener('touchend', () => {
+    if (!hdr) return;
+    const w = hdr.parentElement;
+    if (Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < -50) { document.querySelectorAll('.hswipe.open').forEach(x => x.classList.remove('open')); w.classList.add('open'); haptic(12); }
+      else if (dx > 40) w.classList.remove('open');
+    }
+    hdr = null;
+  });
+  document.addEventListener('click', e => {                 // Tipp auf geöffneten Eintrag schließt nur die Aktionen
+    const h = e.target.closest('.hswipe.open .history-entry-header');
+    if (h) { h.parentElement.classList.remove('open'); e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
+
+// ═══ NEU 3: Toast wegwischen ═══
+(function () {
+  const t = document.getElementById('toast'); if (!t) return;
+  let x0 = null, dx = 0;
+  t.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; dx = 0; t.style.transition = 'none'; }, {passive: true});
+  t.addEventListener('touchmove', e => {
+    if (x0 === null) return; dx = e.touches[0].clientX - x0;
+    t.style.transform = 'translateX(calc(-50% + ' + dx + 'px)) translateY(0)';
+    t.style.opacity = Math.max(.2, 1 - Math.abs(dx) / 200);
+  }, {passive: true});
+  t.addEventListener('touchend', () => {
+    if (x0 === null) return; x0 = null;
+    t.style.transition = ''; t.style.transform = ''; t.style.opacity = '';
+    if (Math.abs(dx) > 70) t.className = '';
+  }, {passive: true});
 })();
 
 init();
