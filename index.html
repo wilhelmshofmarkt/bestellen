@@ -2915,6 +2915,35 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ══ SVG-Icons & Teilen-Button ═════════════════════════ */
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0;overflow:visible}
+.btn-hist-edit .ico,.btn-hist-print .ico,.btn-hist-share .ico,.btn-load .ico{width:1.2em;height:1.2em;vertical-align:middle}
+.cat-icon .ico{width:1.45rem;height:1.45rem;vertical-align:middle}
+.pm-cat-icon .ico{width:1.1em;height:1.1em}
+.weather-popup-icon .ico{width:3rem;height:3rem;vertical-align:top}
+.weather-popup-close .ico{width:.9rem;height:.9rem}
+.weather-popup-detail .ico,#day-banner-weather .ico{vertical-align:-.22em}
+.sfx-particle .ico{width:1em;height:1em;vertical-align:top}
+.no-results-icon .ico{width:2.2rem;height:2.2rem}
+.kpi-icon .ico{width:1.1rem;height:1.1rem}
+.insight-icon .ico{width:1.1rem;height:1.1rem}
+.btn-onetime-del .ico,.pm-row-save .ico,.pm-row-del .ico,.btn-sup-cancel .ico{width:.95em;height:.95em;vertical-align:middle}
+.hist-actions{grid-template-columns:repeat(3,1fr)!important}
+.btn-hist-edit,.btn-hist-print,.btn-hist-share{padding-left:6px!important;padding-right:6px!important}
+.btn-hist-share{display:flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:10px;font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .12s;background:var(--ios-green-fill);color:var(--ios-green)}
+.btn-hist-share:active{transform:scale(.96)}
+.history-body [style*="#fffbf0"]{color:#4a3b12}
+.btn-hist-share:active{background:var(--ios-green);color:#fff}
+.btn-hist-share:active .ico *{stroke:#fff}
+.btn-hist-edit:active .ico *,.btn-hist-print:active .ico *{stroke:currentColor}
+.btn-hist-edit,.btn-hist-print,.btn-hist-share,.btn-hist-delete{min-height:44px}
+.hist-loading-more{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;font-size:.78rem;color:var(--label-3)}
+.hist-loading-more .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--fill-2,rgba(120,120,128,.3));border-top-color:var(--ios-blue);animation:histspin .7s linear infinite}
+@keyframes histspin{to{transform:rotate(360deg)}}
+.history-entry.pop-in{animation:histIn .28s ease both}
+@keyframes histIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.history-entry.pop-in{animation:none}}
 </style>
 </head>
 <body>
@@ -2922,7 +2951,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 <div id="print-overlay">
   <div class="print-close-bar">
     <button class="btn-do-print" onclick="window.print()">Drucken</button>
-    <button class="btn-close-print" onclick="document.getElementById('print-overlay').classList.remove('visible')">✕ Schließen</button>
+    <button class="btn-close-print" onclick="document.getElementById('print-overlay').classList.remove('visible')"><i data-ico="close"></i> Schließen</button>
   </div>
   <div id="print-doc"></div>
 </div>
@@ -2950,17 +2979,17 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 <!-- WETTER-POPUP -->
 <div id="weather-popup" class="hidden" onclick="closeWeatherPopup()">
   <div class="weather-popup-card" onclick="event.stopPropagation()">
-    <button class="weather-popup-close" onclick="closeWeatherPopup()">✕</button>
+    <button class="weather-popup-close" onclick="closeWeatherPopup()"><i data-ico="close"></i></button>
 
     <div class="weather-popup-loading" id="weather-popup-loading">
-      <div style="font-size:2rem">🌤️</div>
+      <div style="font-size:2rem"><i data-ico="partly" data-size="2rem"></i></div>
       <div style="font-size:.85rem;color:rgba(255,255,255,.7);margin-top:6px">Wetterdaten laden …</div>
     </div>
 
     <div class="weather-popup-content hidden" id="weather-popup-content">
       <!-- Header -->
       <div class="weather-popup-header">
-        <span class="weather-popup-icon" id="wp-icon">☀️</span>
+        <span class="weather-popup-icon" id="wp-icon"><i data-ico="sun"></i></span>
         <div>
           <div class="weather-popup-location" id="wp-location"></div>
           <div class="weather-popup-date" id="wp-date"></div>
@@ -3121,13 +3150,13 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
   </div>
 
   <div class="no-results" id="no-results">
-    <div class="no-results-icon">🔍</div>
+    <div class="no-results-icon"><i data-ico="search"></i></div>
     <div class="no-results-title">Keine Artikel gefunden</div>
     <div class="no-results-sub">Versuch's mit einem anderen Suchbegriff.</div>
   </div>
 
   <button class="btn-manage-products" onclick="openProductManager()">
-    <span class="bmp-icon">✎</span>
+    <span class="bmp-icon"><i data-ico="edit"></i></span>
     <span>Produkte bearbeiten</span>
   </button>
 </div>
@@ -3158,7 +3187,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
   <div class="kiemle-sheet">
     <h2>Kiemle Zuordnung</h2>
     <p>Welches Hofmarkt-Produkt entspricht welchem Kiemle-Artikel?</p>
-    <input type="search" id="kiemle-search" placeholder="🔍 Suchen…" oninput="filterKiemleRows(this.value)"
+    <input type="search" id="kiemle-search" placeholder="Suchen…" oninput="filterKiemleRows(this.value)"
       style="width:100%;box-sizing:border-box;padding:9px 12px;border:0.5px solid var(--sep);border-radius:9px;font-family:inherit;font-size:.88rem;margin-bottom:12px;outline:none;background:var(--fill-3);color:var(--label);">
     <div id="kiemle-mapping-body"></div>
     <div class="kiemle-footer">
@@ -3321,7 +3350,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
       <span class="filter-label">Datum</span>
       <input type="date" id="hist-from">
       <input type="date" id="hist-to">
-      <button class="btn-load" onclick="loadHistory()">🔄 Laden</button>
+      <button class="btn-load" onclick="loadHistory()"><i data-ico="refresh"></i> Laden</button>
     </div>
     <div class="filter-bar-row">
       <span class="filter-label">Tag</span>
@@ -3337,7 +3366,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
       </div>
     </div>
   </div>
-  <div id="history-list"><div class="tab-empty">Datumsbereich wählen und auf 🔄 Laden drücken.</div></div>
+  <div id="history-list"><div class="tab-empty">Datumsbereich wählen und auf „Laden“ drücken.</div></div>
 </div>
 
 <div id="tab-durchschnitt" class="tab-panel">
@@ -3381,7 +3410,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
       <div class="kpi-value" id="kpi-period">-</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon">🔥</div>
+      <div class="kpi-icon"><i data-ico="fire"></i></div>
       <div class="kpi-label">Top-Tag</div>
       <div class="kpi-value" id="kpi-top-day">-</div>
     </div>
@@ -3394,7 +3423,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 
   <!-- Insights Panel -->
   <div class="insights-panel" id="insights-panel">
-    <div class="insights-header">💡 Automatische Erkenntnisse</div>
+    <div class="insights-header"><i data-ico="bulb"></i> Automatische Erkenntnisse</div>
     <div class="insights-content" id="insights-content">
       <div class="tab-empty">Lade Daten für Analyse...</div>
     </div>
@@ -3418,7 +3447,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <div class="chart-card full-width">
       <div class="chart-header chart-header-row">
         <div>
-          <h3>🔍 Produkt-Verlauf & Vergleich</h3>
+          <h3><i data-ico="search"></i> Produkt-Verlauf & Vergleich</h3>
           <div class="chart-legend">Bis zu 5 Artikel gleichzeitig vergleichen</div>
         </div>
       </div>
@@ -3449,7 +3478,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <!-- 4. Kategorien-Verteilung -->
     <div class="chart-card">
       <div class="chart-header">
-        <h3>🥧 Kategorien-Verteilung</h3>
+        <h3><i data-ico="pie"></i> Kategorien-Verteilung</h3>
         <div class="chart-legend">Anteil an Gesamtbestellungen</div>
       </div>
       <div class="chart-container">
@@ -3460,7 +3489,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <!-- 5. Lieferanten-Auswertung (Pie) -->
     <div class="chart-card">
       <div class="chart-header">
-        <h3>🚚 Lieferanten-Auswertung</h3>
+        <h3><i data-ico="truck"></i> Lieferanten-Auswertung</h3>
         <div class="chart-legend">Anteil bestellter Einheiten pro Lieferant</div>
       </div>
       <div class="chart-container">
@@ -3472,7 +3501,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <!-- 6. Top-Produkte -->
     <div class="chart-card full-width">
       <div class="chart-header">
-        <h3>🏆 Top-Produkte</h3>
+        <h3><i data-ico="trophy"></i> Top-Produkte</h3>
         <div class="chart-legend">Meistbestellte Artikel (Gesamtmenge)</div>
       </div>
       <div class="top-products-list" id="top-products-list">
@@ -3484,7 +3513,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <div class="chart-card full-width">
       <div class="chart-header chart-header-row">
         <div>
-          <h3>🔮 Produkt-Prognose</h3>
+          <h3><i data-ico="crystal"></i> Produkt-Prognose</h3>
           <div class="chart-legend">Linearer Trend + gleitender Durchschnitt für die nächsten 4 Bestellungen</div>
         </div>
       </div>
@@ -3503,7 +3532,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <!-- 8. Saisonale Muster -->
     <div class="chart-card full-width">
       <div class="chart-header">
-        <h3>🗓️ Saisonale Muster</h3>
+        <h3><i data-ico="calendar"></i> Saisonale Muster</h3>
         <div class="chart-legend">Monatliche Verteilung – gefiltert nach Artikel oder Kategorie</div>
       </div>
       <div class="seasonal-filter">
@@ -3528,7 +3557,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     <!-- 9. Kalenderwochen-Ansicht -->
     <div class="chart-card full-width">
       <div class="chart-header">
-        <h3>📆 Kalenderwochen-Verlauf</h3>
+        <h3><i data-ico="calweek"></i> Kalenderwochen-Verlauf</h3>
         <div class="chart-legend">Gesamtmenge je KW – saisonale Ausschläge auf einen Blick</div>
       </div>
       <div class="chart-container">
@@ -3560,16 +3589,106 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 </div>
 
 <script>
+// ═══════════════════════════════════════════
+//  ICONS – farbige Duotone-SVGs (ersetzen alle Emojis)
+//  ico('name', 'größe?', 'farbe?')  →  SVG-String
+// ═══════════════════════════════════════════
+const ICO_DEF = {
+  // ── Aktionen / UI ──
+  search:   ['#0A84FF', null, '<circle cx="10.5" cy="10.5" r="6.5" {F}/><path d="M15.5 15.5L21 21" {S}/>'],
+  refresh:  ['#0A84FF', null, '<path d="M20 11a8 8 0 1 0-2.2 5.8" {S}/><path d="M20 4.5V11h-6.5" {S}/>'],
+  note:     ['#FF9F0A', null, '<rect x="5" y="3" width="14" height="18" rx="3" {F}/><path d="M9 8h6M9 12h6M9 16h3" {S}/>'],
+  chat:     ['#40C8E0', null, '<path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4.5 3.5V17H7a3 3 0 0 1-3-3z" {F}/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" {S}/>'],
+  store:    ['#BF5AE0', null, '<path d="M5 4h14l1.5 5h-17z" {F}/><path d="M4.5 9v11h15V9" {S}/><path d="M3.5 9a2.8 2.8 0 0 0 5.5 0 2.8 2.8 0 0 0 6 0 2.8 2.8 0 0 0 5.5 0" {S}/><path d="M10 20v-5h4v5" {S}/>'],
+  printer:  ['#5AC8FA', '#0A84FF', '<path d="M7 8V3.5h10V8" {S}/><rect x="3" y="8" width="18" height="9" rx="2.5" {F}/><rect x="7" y="13.5" width="10" height="7" rx="1.5" {F2}/><path d="M17.5 11.5h.01" {S}/>'],
+  share:    ['#30D158', null, '<path d="M12 14.5V3.5" {S}/><path d="M8 7.2l4-3.7 4 3.7" {S}/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-2.5-2.5H16" {F}/>'],
+  edit:     ['#0A84FF', null, '<path d="M4 20v-4L15.2 4.8a2.2 2.2 0 0 1 3.1 0l.9.9a2.2 2.2 0 0 1 0 3.1L8 20z" {F}/><path d="M13.5 6.5l4 4" {S}/>'],
+  trash:    ['#FF453A', null, '<path d="M4.5 7h15" {S}/><path d="M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7" {F}/><path d="M9.5 7V4.5h5V7" {S}/><path d="M10.5 11v5M13.5 11v5" {S}/>'],
+  close:    ['currentColor', null, '<path d="M6 6l12 12M18 6L6 18" {S}/>'],
+  check:    ['currentColor', null, '<path d="M5 12.5l4.5 4.5L19 7.5" {S}/>'],
+  warning:  ['#FF9F0A', null, '<path d="M12 3.8l9 15.7H3z" {F}/><path d="M12 10v4" {S}/><path d="M12 17h.01" {S}/>'],
+  bulb:     ['#FFB800', null, '<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z" {F}/><path d="M9.5 19h5M10.5 21.2h3" {S}/>'],
+  fire:     ['#FF9F0A', '#FF453A', '<path d="M12 21.5c4 0 6.5-2.6 6.5-6 0-3.2-2.2-5.2-3.7-7.5-.5 1.8-1.4 2.8-2.6 3 .4-3-.8-5.5-3-7.5-.3 3-2.5 4.7-3.7 6.9C4.8 12.8 5.5 21.5 12 21.5z" {F2}/><path d="M12 21.5c-1.9 0-3.1-1.2-3.1-2.9 0-1.5 1.2-2.5 3.1-4.2 1.9 1.7 3.1 2.7 3.1 4.2 0 1.7-1.2 2.9-3.1 2.9z" {F}/>'],
+  trophy:   ['#FFB800', '#FF9F0A', '<path d="M8 4h8v6a4 4 0 0 1-8 0z" {F}/><path d="M8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5" {S2}/><path d="M12 14v3.5M8.5 20.5h7M9.5 17.5h5" {S2}/>'],
+  medal:    ['#FFB800', '#0A84FF', '<path d="M8.5 3l-1.8 7.2M15.5 3l1.8 7.2" {S2}/><circle cx="12" cy="15" r="5.5" {F}/><path d="M10.7 13.4l1.5-.9v5" {S}/>'],
+  pie:      ['#BF5AE0', '#FF9F0A', '<path d="M11 4a8.5 8.5 0 1 0 9 9h-9z" {F}/><path d="M14 3.2A8.5 8.5 0 0 1 20.8 10H14z" {F2}/>'],
+  truck:    ['#40C8E0', '#0A84FF', '<path d="M2.5 6.5h11v10h-11z" {F}/><path d="M13.5 9.5h4l3 3.2v3.8h-7z" {F2}/><circle cx="7" cy="17.5" r="2" {F}/><circle cx="16.5" cy="17.5" r="2" {F2}/>'],
+  crystal:  ['#BF5AE0', '#FF375F', '<circle cx="12" cy="10.5" r="7" {F}/><path d="M6.5 20.5h11M8 17.5l-1.2 3M16 17.5l1.2 3" {S}/><path d="M9 8.5a3.5 3.5 0 0 1 2.5-1.7" {S2}/>'],
+  calendar: ['#FF453A', null, '<rect x="3.5" y="5" width="17" height="15.5" rx="3" {F}/><path d="M3.5 10h17M8 3v4M16 3v4" {S}/>'],
+  calweek:  ['#0A84FF', null, '<rect x="3.5" y="5" width="17" height="15.5" rx="3" {F}/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5" {S}/>'],
+  pin:      ['#FF453A', null, '<path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" {F}/><circle cx="12" cy="10.5" r="2.3" {S}/>'],
+  wind:     ['#40C8E0', null, '<path d="M3 9h10.5a2.5 2.5 0 1 0-2.5-2.5M3 13h14.5a2.5 2.5 0 1 1-2.5 2.5M3 17h6.5" {S}/>'],
+  drop:     ['#0A84FF', null, '<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z" {F}/><path d="M9.5 14.5a2.7 2.7 0 0 0 2 2.5" {S}/>'],
+  party:    ['#FF375F', '#FFB800', '<path d="M4 21l4.5-12.5 8 8z" {F}/><path d="M10 11l5 5" {S}/><path d="M13.5 5V3M19 9.5h2M17 5.5l1.4-1.4M20 14.5l1.5.7" {S2}/>'],
+  beach:    ['#FF9F0A', '#FF453A', '<path d="M3 12.5a9 9 0 0 1 18 0z" {F}/><path d="M12 12.5V19a2 2 0 0 0 4 0" {S}/><path d="M7.5 12.5c.5-3 2-5.5 4.5-9" {S2}/>'],
+  undo:     ['#0A84FF', null, '<path d="M8.5 13.5L4 9l4.5-4.5" {S}/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" {S}/>'],
+  sparkle:  ['#FFB800', '#FF9F0A', '<path d="M11 3l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" {F}/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" {F2}/>'],
+  leaf:     ['#30D158', null, '<path d="M5 19.5C4.5 11 9.5 4.5 20 4.5 20 14 14.5 20 5 19.5z" {F}/><path d="M5 19.5c3-4.5 6.5-8 11-10.5" {S}/>'],
+  hourglass:['#FF9F0A', null, '<path d="M7 3.5h10M7 20.5h10" {S}/><path d="M8 3.5c0 5 4 5.5 4 8.5s-4 3.5-4 8.5M16 3.5c0 5-4 5.5-4 8.5s4 3.5 4 8.5" {F}/>'],
+  card:     ['#8E8E93', '#0A84FF', '<rect x="2.5" y="5" width="19" height="14" rx="3" {F}/><path d="M2.5 10h19" {S2}/><path d="M6 15h4" {S}/>'],
+  // ── Produkte / Kategorien ──
+  apple:    ['#FF453A', '#30D158', '<path d="M12 7.5c-2-1.5-7-1.2-7 4.5 0 4.5 3 9 5.5 9 1 0 1.2-.5 1.5-.5s.5.5 1.5.5c2.5 0 5.5-4.5 5.5-9 0-5.7-5-6-7-4.5z" {F}/><path d="M12 7.5c0-1.6.5-3 1.5-4" {S2}/><path d="M12.6 6c.6-1.8 2-3 4-3.2-.2 2-1.6 3.2-4 3.2z" {F2}/>'],
+  berries:  ['#BF5AE0', '#5E5CE6', '<circle cx="8.5" cy="14.5" r="4.5" {F}/><circle cx="16" cy="14" r="4" {F2}/><circle cx="12.2" cy="8.2" r="3.8" {F}/><path d="M10.8 4.6L12.2 3l1.4 1.6" {S2}/>'],
+  peach:    ['#FF8A5B', '#30D158', '<path d="M12 7c-4.8 0-8 3.5-8 8 0 3.8 3.2 6 8 6s8-2.2 8-6c0-4.5-3.2-8-8-8z" {F}/><path d="M12 9c-1.8 2-1.8 7.5 0 11.5" {S}/><path d="M12 7c.3-2 1.5-3.3 3.5-4 0 2-1.2 3.5-3.5 4z" {F2}/>'],
+  melon:    ['#FF453A', '#30D158', '<path d="M3 9h18a9 9 0 0 1-18 0z" {F2}/><path d="M5.5 9h13a6.5 6.5 0 0 1-13 0z" {F}/><path d="M9 12h.01M12 14h.01M15 12h.01" stroke="#3b2a22" fill="none"/>'],
+  citrus:   ['#FF9F0A', '#30D158', '<circle cx="12" cy="13.5" r="7.5" {F}/><path d="M12 13.5V7M12 13.5l5.5 3.2M12 13.5l-5.5 3.2" {S}/><path d="M12 6c0-1.8 1-3 2.8-3.5 0 1.8-1 3.2-2.8 3.5z" {F2}/>'],
+  tomato:   ['#FF453A', '#30D158', '<path d="M12 6.5c-5 0-8.5 3-8.5 7.5 0 3.8 3.5 6.5 8.5 6.5s8.5-2.7 8.5-6.5c0-4.5-3.5-7.5-8.5-7.5z" {F}/><path d="M8 8.5l4 1.5 4-1.5M12 10V5.5M9.5 6.5l2.5 1 2.5-1" {S2}/>'],
+  salad:    ['#30D158', null, '<path d="M12 3C8 5.5 4 8.5 4 13.5a8 8 0 0 0 16 0C20 8.5 16 5.5 12 3z" {F}/><path d="M12 20.5V8.5M12 14l-3-3M12 17l3-3" {S}/>'],
+  broccoli: ['#30D158', '#A3D95A', '<circle cx="7.5" cy="10" r="3.5" {F}/><circle cx="12" cy="7" r="4" {F}/><circle cx="16.5" cy="10" r="3.5" {F}/><path d="M10 12.5L9 21h6l-1-8.5" {F2}/>'],
+  carrot:   ['#FF9F0A', '#30D158', '<path d="M17 7a3.5 3.5 0 0 1 .5 3.5C16 15.5 10.5 20.5 5.2 21.5c-.8.1-1-.4-.8-1C6 16 11 9 14 7.5c1-.8 2.200-1 3-.5z" {F}/><path d="M10.5 13l1.8 1M8.5 16.5l1.6 1" {S}/><path d="M17 7l2-3.5M17 7l3.5-1M17 7l.5-4" {S2}/>'],
+  sprout:   ['#30D158', '#A3D95A', '<path d="M12 21v-9" {S}/><path d="M12 12C12 8 9 6 4.5 6c0 4 2.5 6 7.5 6z" {F}/><path d="M12 14c0-3.5 2.5-6 7.5-6 0 4-3 6-7.5 6z" {F2}/>'],
+  herb:     ['#30D158', '#A3D95A', '<path d="M12 21.5V5" {S}/><path d="M12 9.5C9 9.5 6.800 8 6.300 4.800 9.300 4.800 11.500 6.300 12 9.500z" {F}/><path d="M12 9.5c3 0 5.200-1.500 5.700-4.700-3 0-5.200 1.500-5.700 4.700z" {F2}/><path d="M12 15.5c-3 0-5.200-1.500-5.700-4.700 3 0 5.200 1.500 5.700 4.700z" {F2}/><path d="M12 15.5c3 0 5.200-1.500 5.700-4.700-3 0-5.200 1.500-5.700 4.700z" {F}/>'],
+  egg:      ['#FFB800', '#FF9F0A', '<path d="M12 3c-4 0-7 6-7 11a7 7 0 0 0 14 0c0-5-3-11-7-11z" {F}/><path d="M9 11.5c.6-2.200 1.600-4 3-5" {S2}/>'],
+  juice:    ['#FF9F0A', '#FF453A', '<path d="M6 8h12l-1.500 12a1.200 1.200 0 0 1-1.200 1H8.700a1.200 1.200 0 0 1-1.200-1z" {F}/><path d="M14 8l2.200-4.500h3.300" {S2}/><circle cx="8" cy="7" r="2.500" {F2}/>'],
+  jam:      ['#FF375F', '#30D158', '<path d="M12 21.500c-5-3-8-7-8-11 0-2 1.500-3 3-3 1.700 0 3.500.8 5 .8s3.300-.8 5-.8c1.500 0 3 1 3 3 0 4-3 8-8 11z" {F}/><path d="M8.500 6.500L12 8l3.500-1.500M12 8V4" {S2}/><path d="M9 12v.01M12 14v.01M15 12v.01M10.500 16.500v.01M13.500 16.500v.01" stroke="#fff" stroke-opacity=".85" fill="none"/>'],
+  // ── Wetter ──
+  sun:      ['#FFB800', null, '<circle cx="12" cy="12" r="4.5" {F}/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" {S}/>'],
+  partly:   ['#FFB800', '#5AC8FA', '<circle cx="8.5" cy="8.5" r="3.2" {F}/><path d="M8.5 2.5v1M3 8.5h1M4.6 4.6l.7.7M12.4 4.6l-.7.7" {S}/><path d="M8.5 20h8.5a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.200 13.500 3.200 3.200 0 0 0 8.500 20z" {F2}/>'],
+  cloud:    ['#64A0E0', null, '<path d="M7 19h10.500a4.500 4.500 0 0 0 .600-8.960A6 6 0 0 0 6.600 12 3.600 3.600 0 0 0 7 19z" {F}/>'],
+  fog:      ['#8E9AAF', null, '<path d="M7 13.500h10.500a4 4 0 0 0 .5-7.970A5.500 5.500 0 0 0 7 7 3.300 3.300 0 0 0 7 13.500z" {F}/><path d="M4 17h16M7 20.500h10" {S}/>'],
+  drizzle:  ['#5AC8FA', '#FFB800', '<path d="M7 14h10.500a4 4 0 0 0 .5-7.970A5.500 5.500 0 0 0 7 7.500 3.300 3.300 0 0 0 7 14z" {F}/><path d="M8.500 17.500l-.7 2M12.500 17.500l-.7 2M16.500 17.500l-.7 2" {S2}/>'],
+  rain:     ['#0A84FF', '#5AC8FA', '<path d="M7 14h10.500a4 4 0 0 0 .5-7.970A5.500 5.500 0 0 0 7 7.500 3.300 3.300 0 0 0 7 14z" {F2}/><path d="M8 17l-1 3.500M12.500 17l-1 3.500M17 17l-1 3.500" {S}/>'],
+  snow:     ['#5AC8FA', null, '<path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9" {S}/><path d="M9.500 4.800L12 6.500l2.500-1.700M9.500 19.200L12 17.500l2.500 1.700" {S}/>'],
+  thunder:  ['#FFB800', '#8E9AAF', '<path d="M7 13.500h1.500M16.500 13.500H17.500a4 4 0 0 0 .5-7.970A5.500 5.500 0 0 0 7 7.500 3.300 3.300 0 0 0 7 13.500z" {F2}/><path d="M12.800 11.500l-3.300 5h3l-1.500 5 4.800-6.500h-3z" {F}/>'],
+  flower:   ['#FF6B9D', '#FFB800', '<circle cx="12" cy="6.500" r="3" {F}/><circle cx="17" cy="10.500" r="3" {F}/><circle cx="15" cy="16.500" r="3" {F}/><circle cx="9" cy="16.500" r="3" {F}/><circle cx="7" cy="10.500" r="3" {F}/><circle cx="12" cy="12" r="2.200" {F2}/>'],
+  autumn:   ['#FF9F0A', '#FF453A', '<path d="M12 3c3 2.500 6 5.500 6 9.500S15 19 12 21c-3-2-6-4.500-6-8.500S9 5.500 12 3z" {F}/><path d="M12 21V9M12 14l-2.500-2.500M12 17l2.500-2.500" {S2}/>']
+};
+// Alias-Namen
+ICO_DEF.cloudsun = ICO_DEF.partly;
+ICO_DEF.rainsun  = ICO_DEF.drizzle;
+
+function ico(name, size, color) {
+  const d = ICO_DEF[name];
+  if (!d) return '';
+  const c1 = color || d[0], c2 = d[1] || c1;
+  const body = d[2]
+    .replace(/\{F2\}/g, `fill="${c2}" fill-opacity=".24" stroke="${c2}"`)
+    .replace(/\{F\}/g,  `fill="${c1}" fill-opacity=".22" stroke="${c1}"`)
+    .replace(/\{S2\}/g, `fill="none" stroke="${c2}"`)
+    .replace(/\{S\}/g,  `fill="none" stroke="${c1}"`);
+  const st = size ? ` style="width:${size};height:${size}"` : '';
+  return `<svg class="ico" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${st}>${body}</svg>`;
+}
+// Statische <i data-ico="name"> Platzhalter im HTML durch SVGs ersetzen
+function hydrateIcons(root) {
+  (root || document).querySelectorAll('i[data-ico]').forEach(el => {
+    const svg = ico(el.dataset.ico, el.dataset.size || '', el.dataset.color || '');
+    if (svg) el.outerHTML = svg;
+  });
+}
+const WMO_ICON = {0:'sun',1:'partly',2:'cloudsun',3:'cloud',45:'fog',48:'fog',51:'drizzle',53:'drizzle',55:'rain',61:'rain',63:'rain',65:'rain',71:'snow',73:'snow',75:'snow',80:'drizzle',81:'rain',82:'thunder',95:'thunder',96:'thunder',99:'thunder'};
+
+
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8IAU6M9bXnGLE76JmM6Z901x5oiUD6wb31KbgPpknj6JBLsWtmoVoSdCfvmds5auZ/exec";
 
 const CATEGORIES = [
-  {id:"aepfel", name:"Äpfel & Birnen", icon:"🍎", color:"#3A7D11", products:[
+  {id:"aepfel", name:"Äpfel & Birnen", icon:ico("apple"), color:"#3A7D11", products:[
     {plu:"1",  name:"Äpfel"},
     {plu:"2",  name:"Äpfel 3 kg", infoOnly:true},
     {plu:"41", name:"Kochäpfel"},
     {plu:"4",  name:"Birnen"},
   ]},
-  {id:"beeren", name:"Beeren", icon:"🫐", color:"#7B3FA0", products:[
+  {id:"beeren", name:"Beeren", icon:ico("berries"), color:"#7B3FA0", products:[
     {plu:"23", name:"Brombeeren"},
     {plu:"–",  name:"Brombeeren 250 g"},
     {plu:"31", name:"Erdbeeren"},
@@ -3583,7 +3702,7 @@ const CATEGORIES = [
     {plu:"45", name:"Sauerkirschen"},
     {plu:"36", name:"Stachelbeeren"},
   ]},
-  {id:"steinobst", name:"Steinobst & Kirschen", icon:"🍑", color:"#C0522A", products:[
+  {id:"steinobst", name:"Steinobst & Kirschen", icon:ico("peach"), color:"#C0522A", products:[
     {plu:"124", name:"Aprikosen"},
     {plu:"112", name:"Gaishirtle"},
     {plu:"23",  name:"Kirschen"},
@@ -3594,14 +3713,14 @@ const CATEGORIES = [
     {plu:"5",   name:"Zwetschgen"},
     {plu:"15",  name:"Zwetschgen"},
   ]},
-  {id:"melonen", name:"Melonen & Sonstiges Obst", icon:"🍉", color:"#4CAF50", products:[
+  {id:"melonen", name:"Melonen & Sonstiges Obst", icon:ico("melon"), color:"#4CAF50", products:[
     {plu:"126", name:"Netzmelone"},
     {plu:"128", name:"Wassermelone"},
     {plu:"109", name:"Quitten"},
     {plu:"46",  name:"Trauben"},
     {plu:"131", name:"Trauben"},
   ]},
-  {id:"suedfruchte", name:"Südfrüchte & Exoten", icon:"🍊", color:"#D4830A", products:[
+  {id:"suedfruchte", name:"Südfrüchte & Exoten", icon:ico("citrus"), color:"#D4830A", products:[
     {plu:"83",  name:"Ananas"},
     {plu:"78",  name:"Avocado"},
     {plu:"80",  name:"Bananen"},
@@ -3613,7 +3732,7 @@ const CATEGORIES = [
     {plu:"85",  name:"Ingwer"},
     {plu:"82",  name:"Kiwi"},
   ]},
-  {id:"tomaten", name:"Tomaten & Paprika", icon:"🍅", color:"#C0392B", products:[
+  {id:"tomaten", name:"Tomaten & Paprika", icon:ico("tomato"), color:"#C0392B", products:[
     {plu:"106", name:"Auberginen"},
     {plu:"48",  name:"Paprika", infoOnly:true},
     {plu:"47",  name:"Spitzpaprika", infoOnly:true},
@@ -3633,7 +3752,7 @@ const CATEGORIES = [
     {plu:"16",  name:"Tomaten Schale 250 g"},
     {plu:"27",  name:"Tomaten Schale 500 g"},
   ]},
-  {id:"salate", name:"Salate & Blattgemüse", icon:"🥬", color:"#27AE60", products:[
+  {id:"salate", name:"Salate & Blattgemüse", icon:ico("salad"), color:"#27AE60", products:[
     {plu:"8",   name:"Ackersalat"},
     {plu:"65",  name:"Chicorée"},
     {plu:"88",  name:"Chinakohl"},
@@ -3651,7 +3770,7 @@ const CATEGORIES = [
     {plu:"123", name:"Schnittsalat"},
     {plu:"87",  name:"Spinat"},
   ]},
-  {id:"kohl", name:"Kohl & Kohlgemüse", icon:"🥦", color:"#1E6F3E", products:[
+  {id:"kohl", name:"Kohl & Kohlgemüse", icon:ico("broccoli"), color:"#1E6F3E", products:[
     {plu:"71",  name:"Blumenkohl"},
     {plu:"72",  name:"Brokkoli"},
     {plu:"77",  name:"Grünkohl"},
@@ -3666,7 +3785,7 @@ const CATEGORIES = [
     {plu:"60",  name:"Spitzkohl"},
     {plu:"84",  name:"Wirsing"},
   ]},
-  {id:"wurzel", name:"Wurzel- & Knollengemüse", icon:"🥕", color:"#B7770D", products:[
+  {id:"wurzel", name:"Wurzel- & Knollengemüse", icon:ico("carrot"), color:"#B7770D", products:[
     {plu:"100", name:"Fenchel"},
     {plu:"19",  name:"Karotten"},
     {plu:"75",  name:"Karotten (Bund)"},
@@ -3693,7 +3812,7 @@ const CATEGORIES = [
     {plu:"9",   name:"Zwiebel"},
     {plu:"74",  name:"Zwiebel (Bund)"},
   ]},
-  {id:"spargel", name:"Spargel, Gurken & Co.", icon:"🌱", color:"#7D8C6A", products:[
+  {id:"spargel", name:"Spargel, Gurken & Co.", icon:ico("sprout"), color:"#7D8C6A", products:[
     {plu:"50",  name:"Bohnen"},
     {plu:"6",   name:"Gurke (Schlangen-)"},
     {plu:"7",   name:"Gurke (Mini-)"},
@@ -3707,7 +3826,7 @@ const CATEGORIES = [
     {plu:"40",  name:"Spargel (grün)"},
     {plu:"17",  name:"Zucchini"},
   ]},
-  {id:"kraeuter", name:"Kräuter & Suppengrün", icon:"🌿", color:"#5D8233", products:[
+  {id:"kraeuter", name:"Kräuter & Suppengrün", icon:ico("herb"), color:"#5D8233", products:[
     {plu:"28",  name:"Dill"},
     {plu:"18",  name:"Kräuter", infoOnly:true},
     {plu:"–",   name:"Koriander"},
@@ -3717,23 +3836,23 @@ const CATEGORIES = [
     {plu:"–",   name:"Petersilie krause"},
     {plu:"93",  name:"Suppengrün"},
   ]},
-  {id:"eier", name:"Eier", icon:"🥚", color:"#8B6914", products:[
+  {id:"eier", name:"Eier", icon:ico("egg"), color:"#8B6914", products:[
     {plu:"–",   name:"Eier Karton"},
     {plu:"115", name:"Eier 1 St."},
     {plu:"116", name:"Eier 10 St."},
   ]},
-  {id:"saefte", name:"Säfte & Getränke", icon:"🍹", color:"#1A6BA0", products:[
+  {id:"saefte", name:"Säfte & Getränke", icon:ico("juice"), color:"#1A6BA0", products:[
     {plu:"51",  name:"Apfelsaft"},
     {plu:"114", name:"Glühwein"},
     {plu:"52",  name:"Mischsäfte"},
     {plu:"53",  name:"Saftbox"},
   ]},
-  {id:"konfituere", name:"Konfitüre & Nüsse", icon:"🍓", color:"#903060", products:[
+  {id:"konfituere", name:"Konfitüre & Nüsse", icon:ico("jam"), color:"#903060", products:[
     {plu:"54",  name:"Marmelade (kl.)"},
     {plu:"55",  name:"Marmelade (gr.)"},
     {plu:"117", name:"Walnüsse"},
   ]},
-  {id:"pfand", name:"Pfand", icon:"💳", color:"#555", noOrder:true, products:[
+  {id:"pfand", name:"Pfand", icon:ico("card"), color:"#555", noOrder:true, products:[
     {plu:"61", name:"Pfand 0,15 €"},
     {plu:"62", name:"Pfand 0,25 €"},
   ]},
@@ -3984,8 +4103,9 @@ async function init() {
   // ── Skeleton sofort zeigen, dann echter Build ──
   loadKiemleMapping();
   loadMerzMapping();
+  hydrateIcons();
   showSkeleton();
-  buildUI();
+  const uiBuilt = buildUI({progressive:true});
   hideSkeleton();
   updateNoDayOverlay();
 
@@ -3995,10 +4115,11 @@ async function init() {
       const dismissedAt = localStorage.getItem('hofmarkt_autosave_dismissed');
       const snapTime = new Date(snap.savedAt).getTime();
       if (!dismissedAt || snapTime > parseInt(dismissedAt)) {
-        setTimeout(() => {
+        setTimeout(async () => {
+          await uiBuilt;
           if(confirm(`Entwurf vom ${new Date(snap.savedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr (${snap.items.length} Artikel). Wiederherstellen?`)) {
             applySnapshot(snap);
-            showToast('↩️ Entwurf wiederhergestellt.');
+            showToast('Entwurf wiederhergestellt.');
           } else {
             localStorage.setItem('hofmarkt_autosave_dismissed', snapTime.toString());
           }
@@ -4136,7 +4257,7 @@ function renderOnetimeList() {
     <div class="onetime-item">
       <span class="onetime-item-name">${esc(it.name)}</span>
       <span class="onetime-item-qty">${it.qty}&thinsp;×</span>
-      <button class="btn-onetime-del" onclick="removeOnetimeItem(${i})" title="Löschen">✕</button>
+      <button class="btn-onetime-del" onclick="removeOnetimeItem(${i})" title="Löschen">${ico('close')}</button>
     </div>
   `).join('');
 }
@@ -4440,7 +4561,7 @@ async function confirmSave() {
           const n = (o.items||[]).filter(i=>i.bestellen>0).length;
           return '  • ' + t + ' Uhr – ' + n + ' Artikel';
         }).join('\n');
-        const ok = confirm('⚠️ Für ' + day + ' (' + orderDate + ') gibt es bereits ' + dupes.length + ' Bestellung(en):\n\n' + info + '\n\nTrotzdem speichern?');
+        const ok = confirm('Für ' + day + ' (' + orderDate + ') gibt es bereits ' + dupes.length + ' Bestellung(en):\n\n' + info + '\n\nTrotzdem speichern?');
         if (!ok) { btn.disabled = false; btn.textContent = 'Speichern'; return; }
       }
     }
@@ -4503,14 +4624,14 @@ async function deleteHistoryEntry(histIdx) {
     await _commitDelete(_pendingDelete);
   }
   _pendingDelete = {histIdx, order};
-  showUndoToast('🗑 Eintrag gelöscht.', async () => {
+  showUndoToast('Eintrag gelöscht.', async () => {
     clearTimeout(_undoTimer);
     if (_pendingDelete) {
       rawHistory[_pendingDelete.histIdx] = _pendingDelete.order;
       _pendingDelete = null;
     }
     renderHistory(getFilteredHistory());
-    showToast('↩️ Löschen rückgängig gemacht.');
+    showToast('Löschen rückgängig gemacht.');
   });
   _undoTimer = setTimeout(async () => {
     if (_pendingDelete) { await _commitDelete(_pendingDelete); _pendingDelete = null; }
@@ -4538,13 +4659,13 @@ const DAY_LOCATIONS = {
 };
 
 const WMO_CODES = {
-  0:'☀️ Klar', 1:'🌤️ Überwiegend klar', 2:'⛅ Teilweise bewölkt', 3:'☁️ Bedeckt',
-  45:'🌫️ Nebel', 48:'🌫️ Gefrierender Nebel',
-  51:'🌦️ Leichter Nieselregen', 53:'🌦️ Nieselregen', 55:'Starker Nieselregen',
+  0:'Klar', 1:'Überwiegend klar', 2:'Teilweise bewölkt', 3:'Bedeckt',
+  45:'Nebel', 48:'Gefrierender Nebel',
+  51:'Leichter Nieselregen', 53:'Nieselregen', 55:'Starker Nieselregen',
   61:'Leichter Regen', 63:'Regen', 65:'Starker Regen',
-  71:'🌨️ Leichter Schnee', 73:'❄️ Schnee', 75:'❄️ Starker Schnee',
-  80:'🌦️ Leichte Schauer', 81:'Schauer', 82:'⛈️ Starke Schauer',
-  95:'⛈️ Gewitter', 96:'⛈️ Gewitter mit Hagel', 99:'⛈️ Schweres Gewitter',
+  71:'Leichter Schnee', 73:'Schnee', 75:'Starker Schnee',
+  80:'Leichte Schauer', 81:'Schauer', 82:'Starke Schauer',
+  95:'Gewitter', 96:'Gewitter mit Hagel', 99:'Schweres Gewitter',
 };
 
 let orderDate = ''; // ISO yyyy-mm-dd
@@ -4635,7 +4756,7 @@ async function loadWeatherAndHolidays(day, isoDate) {
   const loc = DAY_LOCATIONS[day] || DAY_LOCATIONS['Montag'];
   const d = new Date(isoDate + 'T12:00:00');
   const dateStr = d.toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long'});
-  document.getElementById('wp-location').textContent = '📍 ' + loc.label;
+  document.getElementById('wp-location').innerHTML = ico('pin') + ' ' + esc(loc.label);
   document.getElementById('wp-date').textContent = dateStr;
 
   try {
@@ -4652,7 +4773,7 @@ async function loadWeatherAndHolidays(day, isoDate) {
     const dayIdx = data.daily.time.indexOf(isoDate);
 
     if (dayIdx === -1) {
-      document.getElementById('wp-icon').textContent = '';
+      document.getElementById('wp-icon').innerHTML = '';
       document.getElementById('wp-temp').textContent = '–';
       document.getElementById('wp-desc').textContent = 'Kein Wetter verfügbar (> 14 Tage im Voraus)';
       ['wp-rain','wp-wind','wp-humidity'].forEach(id => document.getElementById(id).textContent = '');
@@ -4662,15 +4783,13 @@ async function loadWeatherAndHolidays(day, isoDate) {
       const tmin  = data.daily.temperature_2m_min[dayIdx];
       const rain  = data.daily.precipitation_sum[dayIdx];
       const wind  = data.daily.windspeed_10m_max[dayIdx];
-      const descFull = WMO_CODES[code] || 'Unbekannt';
-      const icon  = descFull.split(' ')[0];
-      const desc  = descFull.slice(icon.length + 1) || descFull;
+      const desc = WMO_CODES[code] || 'Unbekannt';
 
-      document.getElementById('wp-icon').textContent = icon;
+      document.getElementById('wp-icon').innerHTML = ico(WMO_ICON[code] || 'partly');
       document.getElementById('wp-temp').textContent = `${Math.round(tmax)}° / ${Math.round(tmin)}°`;
       document.getElementById('wp-desc').textContent = desc;
-      document.getElementById('wp-rain').textContent = rain > 0 ? `🌧 ${rain.toFixed(1)} mm` : '☀️ Kein Regen';
-      document.getElementById('wp-wind').textContent = wind > 0 ? `💨 ${Math.round(wind)} km/h` : '';
+      document.getElementById('wp-rain').innerHTML = rain > 0 ? `${ico('rain')} ${rain.toFixed(1)} mm` : `${ico('sun')} Kein Regen`;
+      document.getElementById('wp-wind').innerHTML = wind > 0 ? `${ico('wind')} ${Math.round(wind)} km/h` : '';
 
       // Stündliche Daten für diesen Tag extrahieren (Stunden 6–22)
       const hourStart = dayIdx * 24;
@@ -4685,7 +4804,7 @@ async function loadWeatherAndHolidays(day, isoDate) {
       const avgHum = hourHum.filter(v => v != null);
       if (avgHum.length) {
         const avg = Math.round(avgHum.reduce((a,b)=>a+b,0)/avgHum.length);
-        document.getElementById('wp-humidity').textContent = `💧 ${avg}% Luftf.`;
+        document.getElementById('wp-humidity').innerHTML = `${ico('drop')} ${avg}% Luftf.`;
       } else {
         document.getElementById('wp-humidity').textContent = '';
       }
@@ -4750,7 +4869,7 @@ async function loadWeatherAndHolidays(day, isoDate) {
       });
     }
   } catch(e) {
-    document.getElementById('wp-icon').textContent = '⚠️';
+    document.getElementById('wp-icon').innerHTML = ico('warning');
     document.getElementById('wp-temp').textContent = '–';
     document.getElementById('wp-desc').textContent = 'Wetter nicht verfügbar';
     ['wp-rain','wp-wind','wp-humidity'].forEach(id => document.getElementById(id).textContent = '');
@@ -4776,7 +4895,7 @@ async function checkHolidaysAndVacations(isoDate) {
       const data = await r.json();
       for (const [name, info] of Object.entries(data)) {
         if (info.datum === isoDate) {
-          txt.textContent = `🎉 Feiertag: ${name}`;
+          txt.innerHTML = `${ico('party')} Feiertag: ${esc(name)}`;
           el.classList.remove('hidden');
           return;
         }
@@ -4795,7 +4914,7 @@ async function checkHolidaysAndVacations(isoDate) {
       const data = await r.json();
       if (data && data.length > 0) {
         const ferienName = data[0].name?.[0]?.text || 'Schulferien';
-        txt.textContent = `🏖️ ${ferienName} (BW)`;
+        txt.innerHTML = `${ico('beach')} ${esc(ferienName)} (BW)`;
         el.classList.remove('hidden');
         return;
       }
@@ -4811,7 +4930,7 @@ async function checkHolidaysAndVacations(isoDate) {
         const start = ferien.start?.slice(0, 10);
         const end   = ferien.end?.slice(0, 10);
         if (start && end && isoDate >= start && isoDate <= end) {
-          txt.textContent = `🏖️ ${ferien.name || 'Schulferien'} (BW)`;
+          txt.innerHTML = `${ico('beach')} ${esc(ferien.name || 'Schulferien')} (BW)`;
           el.classList.remove('hidden');
           return;
         }
@@ -5013,11 +5132,8 @@ function hideSkeleton() {
 // ═══════════════════════════════════════════
 //  BUILD UI
 // ═══════════════════════════════════════════
-function buildUI() {
-  const container = document.getElementById('main');
-  const frag = document.createDocumentFragment();
-
-  CATEGORIES.forEach(cat => {
+let _buildToken = 0, _buildResolve = null;
+function buildCategoryEl(cat) {
     // Standard-Produkte: versteckte (gelöschte) raus, bearbeitete mit Override-Werten
     const visibleStandard = cat.products
       .filter(p => !hiddenStandardProducts[cat.id + '|' + p.name])
@@ -5055,14 +5171,46 @@ function buildUI() {
         ${cat.noOrder ? '' : addFormHTML(cat.id)}
       </div></div>`;
 
-    frag.appendChild(el);
-  });
+    return el;
+}
 
-  container.innerHTML = '';
-  container.appendChild(frag);
-  updateSummary();
-  updateNoDayOverlay();
-  updateAvgHints();
+// opts.progressive → Kategorien eine nach der anderen aufbauen (schneller erster Eindruck).
+// Gibt ein Promise zurück, das erfüllt wird, sobald alles steht.
+function buildUI(opts) {
+  const container = document.getElementById('main');
+  const token = ++_buildToken;
+  if (_buildResolve) { _buildResolve(); _buildResolve = null; }
+  const finish = () => {
+    updateSummary();
+    updateNoDayOverlay();
+    updateAvgHints();
+  };
+
+  if (!(opts && opts.progressive)) {
+    const frag = document.createDocumentFragment();
+    CATEGORIES.forEach(cat => frag.appendChild(buildCategoryEl(cat)));
+    container.innerHTML = '';
+    container.appendChild(frag);
+    finish();
+    return Promise.resolve();
+  }
+
+  return new Promise(resolve => {
+    _buildResolve = resolve;
+    let i = 0, cleared = false;
+    const step = () => {
+      if (token !== _buildToken) return;
+      if (!cleared) { container.innerHTML = ''; cleared = true; }
+      const t0 = performance.now();
+      do { container.appendChild(buildCategoryEl(CATEGORIES[i++])); }
+      while (i < CATEGORIES.length && performance.now() - t0 < 6);
+      if (i < CATEGORIES.length) { requestAnimationFrame(step); return; }
+      finish();
+      if (_buildResolve === resolve) _buildResolve = null;
+      resolve();
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 function itemHTML(p, cat) {
@@ -5106,7 +5254,7 @@ function itemHTML(p, cat) {
       <div class="supplier-add-inline" id="sai-${safeKey}">
         <input type="text" id="sai-inp-${safeKey}" placeholder="Lieferant …">
         <button class="btn-sup-ok" onclick="addSupplier('${safeKey}','${cat.id}','${n}')">OK</button>
-        <button class="btn-sup-cancel" onclick="toggleSupplierAdd('${safeKey}')">✕</button>
+        <button class="btn-sup-cancel" onclick="toggleSupplierAdd('${safeKey}')">${ico('close')}</button>
       </div>
       <div class="item-notiz-row">
         <input class="notiz-input" type="text" placeholder="Notiz …" oninput="updateSummary()">
@@ -5270,8 +5418,7 @@ async function loadMiniWeather(day, isoDate) {
     const code  = data.daily.weathercode[dayIdx];
     const tmax  = data.daily.temperature_2m_max[dayIdx];
     const rain  = data.daily.precipitation_sum[dayIdx];
-    const descFull = WMO_CODES[code] || '';
-    const icon  = descFull.split(' ')[0] || '🌤️';
+    const icon  = ico(WMO_ICON[code] || 'partly');
 
     chip.innerHTML = `<span class="dbw-icon">${icon}</span>${Math.round(tmax)}°${rain > 0 ? `<span class="dbw-rain">· ${rain.toFixed(1)}mm</span>` : ''}`;
     chip.classList.remove('hidden');
@@ -5316,7 +5463,7 @@ async function deleteProduct(catId,plu,name){
   if(idx===-1)return;
   userProducts[catId].splice(idx,1);
   try{await apiPost({action:'deleteProduct',catId,plu,name})}catch(e){}
-  buildUI();showToast('🗑 Produkt gelöscht.');
+  buildUI();showToast('Produkt gelöscht.');
 }
 
 // ═══════════════════════════════════════════
@@ -5376,8 +5523,8 @@ function renderProductManager(query) {
         <div class="pm-row" data-catid="${cat.id}" data-orig="${esc(p.origName)}" data-standard="${p.isStandard}">
           <input class="pm-row-plu"  id="${rowId}-plu"  value="${esc(p.plu)}"  oninput="markPmDirty('${rowId}')" placeholder="PLU">
           <input class="pm-row-name" id="${rowId}-name" value="${esc(p.name)}" oninput="markPmDirty('${rowId}')" placeholder="Name">
-          <button class="pm-row-save" id="${rowId}-save" onclick="savePmRow('${rowId}','${cat.id}','${esc(p.origName)}',${p.isStandard})" title="Speichern">✓</button>
-          <button class="pm-row-del" onclick="if(confirm('&quot;${esc(p.name)}&quot; wirklich löschen?')) ${delAction}" title="Löschen">✕</button>
+          <button class="pm-row-save" id="${rowId}-save" onclick="savePmRow('${rowId}','${cat.id}','${esc(p.origName)}',${p.isStandard})" title="Speichern">${ico('check')}</button>
+          <button class="pm-row-del" onclick="if(confirm('&quot;${esc(p.name)}&quot; wirklich löschen?')) ${delAction}" title="Löschen">${ico('close')}</button>
         </div>`;
     });
 
@@ -5524,7 +5671,7 @@ function renderSumList(id, map, type, extAvg){
           ${arrowH}
           <span class="${type==='order'?'sum-badge-order':'sum-badge-qty'}">${it.qty}×</span>
           ${trendH}
-          ${it.notiz?`<span class="sum-notiz">💬 ${it.notiz}</span>`:''}
+          ${it.notiz?`<span class="sum-notiz">${ico('chat')} ${it.notiz}</span>`:''}
         </div>`;
       }).join('')}
     </div>`).join('');
@@ -5574,36 +5721,93 @@ function getFilteredHistory() {
   });
 }
 
+let _histToken = 0;
+let _histRenderToken = 0;
+const _frame = () => new Promise(r => requestAnimationFrame(() => r()));
+
+function _histMerge(loaded) {
+  // Gibt true zurück, wenn sich etwas geändert hat
+  let changed = false;
+  const byKey = new Map(rawHistory.map((o, i) => [o.savedAt, i]));
+  loaded.forEach(n => {
+    if (byKey.has(n.savedAt)) {
+      const i = byKey.get(n.savedAt);
+      if (JSON.stringify(rawHistory[i]) !== JSON.stringify(n)) { rawHistory[i] = n; changed = true; }
+    } else { rawHistory.push(n); changed = true; }
+  });
+  if (changed) rawHistory.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  return changed;
+}
+
+function _histWindows(from, to) {
+  // Zeitfenster von NEU nach ALT: erst 14 Tage, dann je 45 Tage
+  const out = [];
+  const DAY = 864e5;
+  let end = new Date(to + 'T12:00:00');
+  const start = new Date(from + 'T12:00:00');
+  let span = 14;
+  const iso = d => d.toISOString().slice(0, 10);
+  while (end >= start) {
+    let s = new Date(end.getTime() - (span - 1) * DAY);
+    if (s < start) s = start;
+    out.push({from: iso(s), to: iso(end)});
+    end = new Date(s.getTime() - DAY);
+    span = 45;
+  }
+  return out;
+}
+
 async function loadHistory(){
   const from = document.getElementById('hist-from').value;
   const to   = document.getElementById('hist-to').value;
   const el   = document.getElementById('history-list');
-  el.innerHTML = '<div class="tab-empty">⏳ Lade …</div>';
+  const token = ++_histToken;
 
-  if(sheetsOnline){
-    try{
-      const r = await apiGet({action:'gethistory', from, to});
-      if(r.history && Array.isArray(r.history)){
-        const loaded = r.history;
-        const loadedKeys = new Set(loaded.map(o => o.savedAt));
-        const localOnly = rawHistory.filter(o => !loadedKeys.has(o.savedAt));
-        rawHistory = [...loaded, ...localOnly].sort((a,b) => b.savedAt.localeCompare(a.savedAt));
-      }
-    }catch(e){ showToast('Sheets offline – zeige lokale Daten', true); }
+  // 1) Sofort lokale Daten zeigen – neueste zuerst, Eintrag für Eintrag
+  const hadLocal = getFilteredHistory().length > 0;
+  if (!hadLocal) el.innerHTML = '<div class="tab-empty">' + ico('hourglass') + ' Lade …</div>';
+  else renderHistory(getFilteredHistory());
+
+  if (!sheetsOnline) {
+    if (!hadLocal) renderHistory(getFilteredHistory());
+    return;
   }
 
-  renderHistory(getFilteredHistory());
+  // 2) Im Hintergrund fensterweise aktualisieren: neuestes Fenster zuerst
+  const windows = (from && to) ? _histWindows(from, to) : [{from, to}];
+  let anyChanged = false;
+  for (let w = 0; w < windows.length; w++) {
+    if (token !== _histToken) return;
+    try {
+      const r = await apiGet({action:'gethistory', from: windows[w].from, to: windows[w].to});
+      if (token !== _histToken) return;
+      if (r.history && Array.isArray(r.history)) {
+        if (_histMerge(r.history)) {
+          anyChanged = true;
+          // Erst neu zeichnen, wenn die Liste leer war (erstes Fenster) oder alles geladen ist
+          if (!hadLocal && w === 0) renderHistory(getFilteredHistory(), {keepOpen:true});
+        }
+      }
+    } catch(e) {
+      if (token === _histToken) { showToast('Sheets offline – zeige lokale Daten', true); if (!hadLocal) renderHistory(getFilteredHistory()); }
+      return;
+    }
+  }
+  if (token !== _histToken) return;
+  if (anyChanged || !hadLocal) renderHistory(getFilteredHistory(), {keepOpen:true});
 }
 
-function renderHistory(orders){
+function renderHistory(orders, opts){
   const el = document.getElementById('history-list');
+  const token = ++_histRenderToken;
+  const openIds = (opts && opts.keepOpen)
+    ? new Set([...el.querySelectorAll('.history-entry.open')].map(x => x.id)) : new Set();
   if(!orders.length){
     el.innerHTML='<div class="tab-empty">Keine Bestellungen im gewählten Zeitraum / Tag.</div>';
     return;
   }
   const gc = id => { const c=CATEGORIES.find(c=>c.id===id); return c?c.color:'#555'; };
-
-  el.innerHTML = orders.map(o => {
+  const entryHTML = o => {
     const histIdx = rawHistory.indexOf(o);
     const dt  = new Date(o.savedAt);
     const ds  = dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -5646,7 +5850,7 @@ function renderHistory(orders){
 
     const noteHistHTML = o.generalNote ? `
       <div style="padding:6px 13px 8px;font-size:.8rem;background:#fffbf0;border-top:1px solid rgba(0,0,0,.05)">
-        <strong>📝 Notiz:</strong> ${esc(o.generalNote)}
+        <strong>${ico('note')} Notiz:</strong> ${esc(o.generalNote)}
       </div>
     ` : '';
 
@@ -5668,20 +5872,38 @@ function renderHistory(orders){
               <span class="hist-name">${it.name}</span>
               ${it.bestand  > 0 ? `<span class="hist-bestand">Bestand: ${it.bestand}</span>`   : ''}
               ${it.bestellen> 0 ? `<span class="hist-badge">Bestellen: ${it.bestellen}</span>` : ''}
-              ${it.supplier     ? `<span class="info-tag">🏪 ${it.supplier}</span>`            : ''}
-              ${it.notiz        ? `<span class="hist-notiz">💬 ${it.notiz}</span>`              : ''}
+              ${it.supplier     ? `<span class="info-tag">${ico('store')} ${it.supplier}</span>`            : ''}
+              ${it.notiz        ? `<span class="hist-notiz">${ico('chat')} ${it.notiz}</span>`              : ''}
             </div>`).join('')}
         `).join('')}
         ${onetimeHistHTML}
         ${noteHistHTML}
         <div class="hist-actions">
-          <button class="btn-hist-edit" onclick="enterEditMode(${histIdx})">Bearbeiten</button>
-          <button class="btn-hist-print" onclick="printHistoryOrder(${histIdx})">🖨️ Drucken</button>
-          <button class="btn-hist-delete" data-hold="delHist" data-arg="${histIdx}">Löschen (halten)</button>
+          <button class="btn-hist-edit" onclick="enterEditMode(${histIdx})">${ico('edit')} Bearbeiten</button>
+          <button class="btn-hist-print" onclick="printHistoryOrder(${histIdx})">${ico('printer')} Drucken</button>
+          <button class="btn-hist-share" onclick="shareHistoryOrder(${histIdx})">${ico('share')} Teilen</button>
+          <button class="btn-hist-delete" data-hold="delHist" data-arg="${histIdx}">${ico('trash')} Löschen (halten)</button>
         </div>
       </div>
     </div>`;
-  }).join('');
+  };
+
+  // Eintrag für Eintrag einblenden (neueste zuerst), pro Frame nur ein kleines Zeitbudget
+  el.innerHTML = '';
+  let i = 0;
+  const step = () => {
+    if (token !== _histRenderToken) return;
+    const t0 = performance.now();
+    let html = '';
+    do {
+      const o = orders[i++];
+      html += entryHTML(o);
+    } while (i < orders.length && performance.now() - t0 < 5);
+    el.insertAdjacentHTML('beforeend', html);
+    openIds.forEach(id => { const x = document.getElementById(id); if (x) x.classList.add('open'); });
+    if (i < orders.length) requestAnimationFrame(step);
+  };
+  step();
 }
 
 function toggleHistEntry(id) {
@@ -5760,21 +5982,30 @@ function renderAnalysis(){
   renderTrendChart(orders);
   setP(30, 'Produktvergleich …');
   buildProductPicker(orders);
-  setTimeout(() => { renderProductCompareChart(orders); setP(45, 'Wochentage …'); }, 0);
-  setTimeout(() => { renderWeekdayChart(orders); setP(55, 'Kategorien …'); }, 0);
-  setTimeout(() => { renderCategoryChart(orders); setP(65, 'Lieferanten …'); }, 0);
-  setTimeout(() => { renderSupplierChart(orders); setP(75, 'Saisonale Muster …'); }, 0);
-  setTimeout(() => {
-    populateSeasonalSelects(orders); renderSeasonalChart(orders);
-    renderKWChart(orders); renderLastYearChart(orders);
-    setP(90, 'Top-Produkte & Prognose …');
-  }, 0);
-  setTimeout(() => {
-    renderTopProducts(orders); populateForecastSelect(orders);
-    renderDetailedAverages(orders);
-    setP(100, orders.length + ' Bestellungen analysiert ✓');
-    setTimeout(() => { prog.style.display='none'; }, 1500);
-  }, 0);
+  // Schritte nacheinander – zwischen jedem Schritt darf der Browser zeichnen
+  const _aTok = (renderAnalysis._tok = (renderAnalysis._tok || 0) + 1);
+  const steps = [
+    () => { renderProductCompareChart(orders); setP(45, 'Wochentage …'); },
+    () => { renderWeekdayChart(orders); setP(55, 'Kategorien …'); },
+    () => { renderCategoryChart(orders); setP(65, 'Lieferanten …'); },
+    () => { renderSupplierChart(orders); setP(75, 'Saisonale Muster …'); },
+    () => { populateSeasonalSelects(orders); renderSeasonalChart(orders); setP(82, 'Kalenderwochen …'); },
+    () => { renderKWChart(orders); setP(88, 'Vorjahr …'); },
+    () => { renderLastYearChart(orders); setP(92, 'Top-Produkte & Prognose …'); },
+    () => { renderTopProducts(orders); populateForecastSelect(orders); setP(96, 'Durchschnitte …'); },
+    () => {
+      renderDetailedAverages(orders);
+      setP(100, orders.length + ' Bestellungen analysiert ✓');
+      setTimeout(() => { prog.style.display='none'; }, 1500);
+    }
+  ];
+  (async () => {
+    for (const s of steps) {
+      await _frame();
+      if (_aTok !== renderAnalysis._tok) return;   // neuere Analyse gestartet
+      try { s(); } catch(e) { console.error('[Hofmarkt] Analyse-Schritt fehlgeschlagen:', e); }
+    }
+  })();
 }
 
 // ── Kalenderwochen-Chart ──────────────────────────────────────────────────────
@@ -5966,11 +6197,11 @@ function generateInsights(orders){
   const wc={};
   orders.forEach(o=>{ if(o.weekday) wc[o.weekday]=(wc[o.weekday]||0)+1; });
   const topDay = Object.entries(wc).sort((a,b)=>b[1]-a[1])[0];
-  if(topDay) insights.push({icon:'🔥',text:`<strong>Meist bestellter Tag:</strong> ${topDay[0]} (${topDay[1]}×)`});
+  if(topDay) insights.push({icon:ico('fire'),text:`<strong>Meist bestellter Tag:</strong> ${topDay[0]} (${topDay[1]}×)`});
   const catC={};
   orders.forEach(o=>(o.items||[]).filter(x=>x.bestellen>0).forEach(it=>{catC[it.catname]=(catC[it.catname]||0)+it.bestellen;}));
   const topCat = Object.entries(catC).sort((a,b)=>b[1]-a[1])[0];
-  if(topCat) insights.push({icon:'🥇',text:`<strong>Top-Kategorie:</strong> ${topCat[0]} mit ${topCat[1]} Einheiten`});
+  if(topCat) insights.push({icon:ico('medal'),text:`<strong>Top-Kategorie:</strong> ${topCat[0]} mit ${topCat[1]} Einheiten`});
   const pC={};
   orders.forEach(o=>(o.items||[]).filter(x=>x.bestellen>0).forEach(it=>{const k=it.catid+'|'+it.name;pC[k]=(pC[k]||0)+1;}));
   const consistent = Object.entries(pC).filter(([,c])=>c>=orders.length*0.7);
@@ -6047,7 +6278,7 @@ function renderProductPickerUI(filter=''){
   selChips.innerHTML = selectedProducts.map((k,i)=>{
     const p = all.find(x=>x.key===k)||{name:k.split('|')[1]||k};
     const col = COMPARE_COLORS[i%COMPARE_COLORS.length];
-    return `<span class="product-pick-chip selected" style="background:${col}" data-key="${k}" onclick="removeProductSelection('${k}')">${p.name} ✕</span>`;
+    return `<span class="product-pick-chip selected" style="background:${col}" data-key="${k}" onclick="removeProductSelection('${k}')">${p.name} ${ico('close')}</span>`;
   }).join('');
 
   const res = document.getElementById('product-picker-results');
@@ -6494,7 +6725,7 @@ function renderForecastChart(orders){
   else chips.push({cls:'', txt:`→ Stabiler Bedarf (Ø ${avgVal.toFixed(1)})`});
   const variance = vals.map(v=>(v-avgVal)**2).reduce((a,b)=>a+b,0)/n;
   const std = Math.sqrt(variance);
-  if(std > avgVal*0.4 && avgVal > 0) chips.push({cls:'warn', txt:`⚠️ Hohe Schwankung (±${std.toFixed(1)})`});
+  if(std > avgVal*0.4 && avgVal > 0) chips.push({cls:'warn', txt:`${ico('warning')} Hohe Schwankung (±${std.toFixed(1)})`});
   insightsEl.innerHTML = chips.map(c=>`<span class="forecast-chip ${c.cls}">${c.txt}</span>`).join('');
 }
 
@@ -6573,14 +6804,14 @@ function printEinkaufszettel() {
   sortedSup.forEach((sup, idx) => {
     const color = supColors[idx % supColors.length];
     const items = bySupplier[sup].sort((a,b) => a.name.localeCompare(b.name,'de'));
-    body += `<div class="sup-title" style="color:${color};border-color:${color}">🏪 ${sup}</div>`;
+    body += `<div class="sup-title" style="color:${color};border-color:${color}">${ico('store')} ${sup}</div>`;
     items.forEach(it => {
       body += `<div class="row">
         <div class="check"></div>
         <span class="name">${it.name}${it.plu&&it.plu!=='–'?` <small>PLU ${it.plu}</small>`:''} <small class="cat">${it.catname}</small></span>
         <span class="qty">${it.qty}&thinsp;×</span>
       </div>`;
-      if(it.notiz) body += `<div class="notiz">💬 ${it.notiz}</div>`;
+      if(it.notiz) body += `<div class="notiz">${ico('chat')} ${it.notiz}</div>`;
     });
   });
 
@@ -6597,7 +6828,7 @@ function printEinkaufszettel() {
 
   const noteBlock = generalNote ? `
     <div class="note-block">
-      <div class="note-block-label">📝 Notizen</div>
+      <div class="note-block-label">${ico('note')} Notizen</div>
       <div class="note-block-text">${generalNote.replace(/\n/g,'<br>')}</div>
     </div>
   ` : '';
@@ -6633,7 +6864,7 @@ function printEinkaufszettel() {
     .note-block{break-inside:avoid}
   }
 </style></head><body>
-<h1>🌿 Einkaufsliste Großmarkt</h1>
+<h1>${ico('leaf')} Einkaufsliste Großmarkt</h1>
 <div class="meta">${ds}, ${ts} Uhr${dayLine} · ${totalCount} Artikel</div>
 <hr>
 ${body}
@@ -6695,14 +6926,14 @@ function printHistoryOrder(histIdx) {
   sortedSup.forEach((sup, idx) => {
     const color = supColors[idx % supColors.length];
     const items = bySupplier[sup].sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    body += `<div class="sup-title" style="color:${color};border-color:${color}">🏪 ${esc(sup)}</div>`;
+    body += `<div class="sup-title" style="color:${color};border-color:${color}">${ico('store')} ${esc(sup)}</div>`;
     items.forEach(it => {
       body += `<div class="row">
         <div class="check"></div>
         <span class="name">${esc(it.name)}${it.plu && it.plu !== '–' ? ` <small>PLU ${esc(it.plu)}</small>` : ''} <small class="cat">${esc(it.catname || '')}</small></span>
         <span class="qty">${it.qty}&thinsp;×</span>
       </div>`;
-      if (it.notiz) body += `<div class="notiz">💬 ${esc(it.notiz)}</div>`;
+      if (it.notiz) body += `<div class="notiz">${ico('chat')} ${esc(it.notiz)}</div>`;
     });
   });
 
@@ -6719,7 +6950,7 @@ function printHistoryOrder(histIdx) {
 
   const noteBlock = generalNote ? `
     <div class="note-block">
-      <div class="note-block-label">📝 Notizen</div>
+      <div class="note-block-label">${ico('note')} Notizen</div>
       <div class="note-block-text">${esc(generalNote).replace(/\n/g,'<br>')}</div>
     </div>
   ` : '';
@@ -6754,7 +6985,7 @@ function printHistoryOrder(histIdx) {
     .note-block{break-inside:avoid}
   }
 </style></head><body>
-<h1>🌿 Einkaufsliste Großmarkt</h1>
+<h1>${ico('leaf')} Einkaufsliste Großmarkt</h1>
 <div class="meta">${ds}, ${ts} Uhr${dayLine} · ${totalCount} Artikel</div>
 <hr>
 ${body}
@@ -6770,6 +7001,63 @@ window.onload = function() {
   if (!win) { showToast('Popup blockiert – bitte Popups erlauben', true); return; }
   win.document.write(html);
   win.document.close();
+}
+
+
+// ═══════════════════════════════════════════
+//  HISTORIE-EINTRAG TEILEN
+// ═══════════════════════════════════════════
+async function shareHistoryOrder(histIdx) {
+  const o = rawHistory[histIdx];
+  if (!o) { showToast('Bestellung nicht gefunden', true); return; }
+  const items = (o.items || []).filter(it => it.bestellen > 0);
+  const onetime = o.oneTimeItems || [];
+  const generalNote = (o.generalNote || '').trim();
+  if (!items.length && !onetime.length && !generalNote) {
+    showToast('Diese Bestellung enthält keine Bestellmengen oder Notizen!', true); return;
+  }
+  const bySupplier = {};
+  items.forEach(it => {
+    const sup = it.supplier || '— Kein Lieferant —';
+    (bySupplier[sup] = bySupplier[sup] || []).push(it);
+  });
+  const knownOrder = allSuppliers();
+  const sortedSup = Object.keys(bySupplier).sort((a, b) => {
+    const ia = knownOrder.indexOf(a), ib = knownOrder.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b, 'de');
+    if (ia === -1) return 1; if (ib === -1) return -1;
+    return ia - ib;
+  });
+  const dt = new Date(o.savedAt);
+  const ds = dt.toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'});
+  const ts = dt.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  const dayLine = o.weekday ? ` · Liefertag: ${o.weekday}` : '';
+  let text = `🌿 Einkaufsliste Großmarkt\n${ds}, ${ts} Uhr${dayLine}\n${'─'.repeat(32)}\n`;
+  sortedSup.forEach(sup => {
+    text += `\n🏪 ${sup}\n`;
+    bySupplier[sup].sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(it => {
+      text += `  • ${it.name}${it.plu && it.plu !== '–' ? ' (PLU ' + it.plu + ')' : ''}: ${it.bestellen}×`;
+      if (it.notiz) text += `  💬 ${it.notiz}`;
+      text += '\n';
+    });
+  });
+  if (onetime.length) {
+    text += `\nEinmalige Artikel\n`;
+    onetime.forEach(it => { text += `  • ${it.name}: ${it.qty}×\n`; });
+  }
+  if (generalNote) text += `\n${'─'.repeat(32)}\n📝 Notizen:\n${generalNote}\n`;
+  text += `\n${'─'.repeat(32)}\n${items.length + onetime.length} Artikel gesamt`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Einkaufsliste Großmarkt', text });
+    } else {
+      await navigator.clipboard.writeText(text);
+      showToast('In Zwischenablage kopiert');
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    showToast('Teilen fehlgeschlagen', true);
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -6881,7 +7169,7 @@ function importBestand(input) {
     try {
       const data = JSON.parse(e.target.result);
       if (data.type !== 'hofmarkt-bestand' || !Array.isArray(data.items)) {
-        showToast('❌ Ungültige Datei – kein Hofmarkt-Bestand', true); return;
+        showToast('Ungültige Datei – kein Hofmarkt-Bestand', true); return;
       }
       let loaded = 0, notFound = 0;
       data.items.forEach(it => {
@@ -6907,7 +7195,7 @@ function importBestand(input) {
       showToast(msg);
       switchTab('bestellen');
     } catch(err) {
-      showToast('❌ Datei konnte nicht gelesen werden', true);
+      showToast('Datei konnte nicht gelesen werden', true);
     }
   };
   reader.readAsText(file);
@@ -7990,38 +8278,38 @@ async function confirmBauerDate() {
 function seasonalFxFallback() {
   const month = new Date().getMonth();
   if (month === 11 || month === 0 || month === 1) {
-    return { emojis: ['❄️','❅','❆'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
+    return { emojis: ['snow'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
   }
   if (month >= 2 && month <= 4) {
-    return { emojis: ['🌸','🌼'], count: 10, minSize: 12, maxSize: 18, minDur: 8, maxDur: 14 };
+    return { emojis: ['flower'], count: 10, minSize: 12, maxSize: 18, minDur: 8, maxDur: 14 };
   }
   if (month >= 5 && month <= 7) {
-    return { emojis: ['✨','☀️'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
+    return { emojis: ['sparkle','sun'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
   }
-  return { emojis: ['🍂','🍁'], count: 12, minSize: 12, maxSize: 18, minDur: 7, maxDur: 12 };
+  return { emojis: ['autumn'], count: 12, minSize: 12, maxSize: 18, minDur: 7, maxDur: 12 };
 }
 
 function weatherFxByCode(code) {
   if (code === 0 || code === 1) {
-    return { emojis: ['☀️','✨'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
+    return { emojis: ['sun','sparkle'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
   }
   if (code === 2) {
-    return { emojis: ['⛅'], count: 9, minSize: 12, maxSize: 18, minDur: 9, maxDur: 15 };
+    return { emojis: ['cloudsun'], count: 9, minSize: 12, maxSize: 18, minDur: 9, maxDur: 15 };
   }
   if (code === 3) {
-    return { emojis: ['☁️'], count: 10, minSize: 14, maxSize: 20, minDur: 9, maxDur: 15 };
+    return { emojis: ['cloud'], count: 10, minSize: 14, maxSize: 20, minDur: 9, maxDur: 15 };
   }
   if (code === 45 || code === 48) {
-    return { emojis: ['🌫️'], count: 9, minSize: 16, maxSize: 22, minDur: 10, maxDur: 16 };
+    return { emojis: ['fog'], count: 9, minSize: 16, maxSize: 22, minDur: 10, maxDur: 16 };
   }
   if ([51,53,55,61,63,65,80,81,82].includes(code)) {
-    return { emojis: ['🌧️','💧'], count: 16, minSize: 9, maxSize: 15, minDur: 5, maxDur: 9 };
+    return { emojis: ['rain','drop'], count: 16, minSize: 9, maxSize: 15, minDur: 5, maxDur: 9 };
   }
   if ([71,73,75].includes(code)) {
-    return { emojis: ['❄️','❅','❆'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
+    return { emojis: ['snow'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
   }
   if ([95,96,99].includes(code)) {
-    return { emojis: ['⛈️','🌩️'], count: 10, minSize: 14, maxSize: 20, minDur: 6, maxDur: 10 };
+    return { emojis: ['thunder'], count: 10, minSize: 14, maxSize: 20, minDur: 6, maxDur: 10 };
   }
   return seasonalFxFallback();
 }
@@ -8059,7 +8347,7 @@ async function runSeasonalFx() {
   for (let i = 0; i < cfg.count; i++) {
     const el = document.createElement('span');
     el.className = 'sfx-particle';
-    el.textContent = cfg.emojis[Math.floor(Math.random() * cfg.emojis.length)];
+    el.innerHTML = ico(cfg.emojis[Math.floor(Math.random() * cfg.emojis.length)]);
     const size  = cfg.minSize + Math.random() * (cfg.maxSize - cfg.minSize);
     const dur   = cfg.minDur  + Math.random() * (cfg.maxDur  - cfg.minDur);
     const delay = Math.random() * 1.8;
