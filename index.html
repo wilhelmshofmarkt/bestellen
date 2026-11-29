@@ -3249,7 +3249,7 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
     </button>
     <button class="bestellmenu-row" onclick="bestellMenuAction('share')">
       <div class="bestellmenu-icon" style="background:#0f2a40;font-size:.7rem;font-weight:800;color:#fff">Teilen</div>
-      <div class="bestellmenu-label"><strong>Einkaufszettel teilen</strong><span>Per Link oder App teilen</span></div>
+      <div class="bestellmenu-label"><strong>Einkaufszettel teilen</strong><span>Als PDF per App teilen</span></div>
     </button>
 
     <div class="bestellmenu-sep"></div>
@@ -3712,7 +3712,7 @@ function hydrateIcons(root) {
 const WMO_ICON = {0:'sun',1:'partly',2:'cloudsun',3:'cloud',45:'fog',48:'fog',51:'drizzle',53:'drizzle',55:'rain',61:'rain',63:'rain',65:'rain',71:'snow',73:'snow',75:'snow',80:'drizzle',81:'rain',82:'thunder',95:'thunder',96:'thunder',99:'thunder'};
 
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTrgoAgT3b3HptcMiMOuJWIM6Kdk_pjRSSg0p0qflS1UHlrTrKdq38SNeyNSs__0Ys/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZUvLI5irIrvvw8CGLYyxH4Lvo6_j32PituNkAfsM7oFJa2MpEUXqIgxbu4TDlVFWE/exec";
 
 const CATEGORIES = [
   {id:"aepfel", name:"Äpfel & Birnen", icon:"🍎", color:"#3A7D11", products:[
@@ -4111,14 +4111,46 @@ async function apiGet(params) {
 
 async function apiPost(payload) {
   const action = (payload.action||'').toLowerCase();
-  const syncActions = ['saveorder','updateorder','deleteorder'];
+  // Idempotente Aktionen (mehrfaches Senden schadet nicht) dürfen offline in die Queue
+  const syncActions = ['saveorder','updateorder','deleteorder','savekiemlemapping','savemerzmapping','savesupplierchoice','savecustomsupplier'];
   if (!sheetsOnline) setConnDot('connecting', 'Google Sheets …');
-  try {
-    await fetchWithTimeout(SCRIPT_URL, {method:'POST', mode:'no-cors', body:JSON.stringify(payload)}, BACKEND_TIMEOUT);
+  const markOnline = () => {
     activeBackend = 'sheets'; sheetsFailedAt = null;
     if (!sheetsOnline) { sheetsOnline = true; setConnDot('online'); }
     updateBackendIndicator();
+  };
+  try {
+    // text/plain = "simple request" ohne Preflight; Antwort ist lesbar, sodass Fehler sichtbar werden
+    const res = await fetchWithTimeout(SCRIPT_URL, {
+      method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    }, BACKEND_TIMEOUT);
+    let data;
+    try { data = JSON.parse(await res.text()); }
+    catch(e) { throw new Error('Ungültige Antwort vom Server'); }
+    markOnline();
+    if (data && data.error) {
+      const err = new Error(data.error);
+      err.serverError = true;       // Server erreichbar, hat aber abgelehnt
+      throw err;
+    }
+    return data;
   } catch(e) {
+    if (e && e.serverError) {
+      console.error('[Hofmarkt] Server-Fehler bei', action, ':', e.message);
+      throw e;
+    }
+    // TypeError = Netzwerk weg ODER Antwort per CORS nicht lesbar. Per Ping unterscheiden:
+    if (e instanceof TypeError) {
+      try {
+        await fetchWithTimeout(SCRIPT_URL + '?action=ping&t=' + Date.now(), {cache:'no-cache', redirect:'follow'}, 6000);
+        // Netz ok → Request ist vermutlich durch, nur nicht lesbar (altes Verhalten)
+        console.warn('[Hofmarkt] POST-Antwort nicht lesbar (CORS?) – als gesendet gewertet:', action);
+        markOnline();
+        return {ok:true, unverified:true};
+      } catch(_) { /* wirklich offline */ }
+    }
     sheetsFailedAt = Date.now(); sheetsOnline = false;
     setConnDot('offline');
     if (syncActions.includes(action)) enqueueSyncAction(payload);
@@ -4576,7 +4608,8 @@ async function confirmSave() {
       fireConfetti();
       clearDirty();
     } catch(e) {
-      showToast(`Offline aktualisiert (${updatedOrder.weekday}) – wird synchronisiert.`);
+      if (e && e.serverError) showToast('Server hat das Update abgelehnt: ' + e.message, true);
+      else showToast(`Offline aktualisiert (${updatedOrder.weekday}) – wird synchronisiert.`);
       clearDirty();
     }
     editMode  = false;
@@ -4624,7 +4657,8 @@ async function confirmSave() {
       // apiPost hat die Aktion bereits in die Sync-Queue eingereiht (siehe enqueueSyncAction).
       // Die Bestellung ist lokal sicher und wird automatisch übertragen, sobald wieder
       // eine Verbindung besteht — kein Datenverlust, daher keine Warnung, sondern Bestätigung.
-      showToast(`Offline gespeichert für ${day} – wird automatisch synchronisiert.`);
+      if (e && e.serverError) showToast('Server hat das Speichern abgelehnt: ' + e.message, true);
+      else showToast(`Offline gespeichert für ${day} – wird automatisch synchronisiert.`);
       clearDirty();
       localStorage.removeItem(AUTOSAVE_KEY);
       localStorage.removeItem('hofmarkt_autosave_dismissed');
@@ -7564,6 +7598,199 @@ window.onload = function() {
 
 
 // ═══════════════════════════════════════════
+//  PDF-BESTELLLISTE (pdf-lib) + TEILEN ALS DATEI
+//  model = { ds, ts, weekday, fileDate, groups:[{name, items:[{name,plu,cat,qty,notiz}]}],
+//            onetime:[{name,qty}], generalNote, total }
+// ═══════════════════════════════════════════
+function ensurePDFLib() {
+  if (window.PDFLib) return Promise.resolve();
+  if (window._pdfLibPromise) return window._pdfLibPromise;
+  window._pdfLibPromise = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+    s.onload = res;
+    s.onerror = () => { window._pdfLibPromise = null; rej(new Error('pdf-lib nicht ladbar')); };
+    document.head.appendChild(s);
+  });
+  return window._pdfLibPromise;
+}
+
+// pdf-lib vorab laden, damit "Teilen" sofort nach dem Tap die Share-Sheet öffnen kann
+window.addEventListener('load', () => { setTimeout(() => { ensurePDFLib().catch(() => {}); }, 3000); });
+
+async function buildOrderPDF(m) {
+  await ensurePDFLib();
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const doc   = await PDFDocument.create();
+  const font  = await doc.embedFont(StandardFonts.Helvetica);
+  const bold  = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ital  = await doc.embedFont(StandardFonts.HelveticaOblique);
+
+  const W = 595.28, H = 841.89, M = 40, CW = W - 2 * M, BOTTOM = M + 14;
+  const hex = h => rgb(parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255);
+  const GREEN = hex('#2D5016'), GRAY = hex('#777777'), LIGHT = hex('#CCCCCC'), INK = hex('#111111');
+  const supColors = ['#2D5016','#C0392B','#1A6BA0','#7B3FA0','#D4830A','#1E6F3E','#8B6914','#555555','#903060'].map(hex);
+
+  // Nur Zeichen, die Helvetica (WinAnsi) kann – Emojis & Co. fliegen raus
+  const clean = (s, f) => {
+    let out = '';
+    for (const ch of String(s == null ? '' : s)) {
+      if (ch === '\n' || ch === '\r' || ch === '\t' || ch === '\u2009' || ch === '\u00a0') { out += ' '; continue; }
+      try { f.encodeText(ch); out += ch; }
+      catch (e) { if (!/[\p{Extended_Pictographic}\uFE0F\u200D]/u.test(ch)) out += '?'; }
+    }
+    return out.replace(/ {2,}/g, ' ').trim();
+  };
+  const wrap = (text, f, size, maxW) => {
+    const words = clean(text, f).split(' ').filter(Boolean);
+    const lines = []; let cur = '';
+    const push = w => {
+      // sehr lange Wörter hart umbrechen
+      while (f.widthOfTextAtSize(w, size) > maxW) {
+        let i = w.length - 1;
+        while (i > 1 && f.widthOfTextAtSize(w.slice(0, i), size) > maxW) i--;
+        lines.push(w.slice(0, i)); w = w.slice(i);
+      }
+      cur = w;
+    };
+    words.forEach(w => {
+      const t = cur ? cur + ' ' + w : w;
+      if (f.widthOfTextAtSize(t, size) <= maxW) cur = t;
+      else { if (cur) lines.push(cur); cur = ''; push(w); }
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  };
+
+  let page, y;
+  const newPage = () => { page = doc.addPage([W, H]); y = H - M; };
+  const ensure = h => { if (y - h < BOTTOM) newPage(); };
+  newPage();
+
+  // Kopf
+  page.drawText(clean('Einkaufsliste Großmarkt', bold), { x: M, y: y - 18, size: 20, font: bold, color: INK });
+  y -= 30;
+  const meta = [m.ds + (m.ts ? ', ' + m.ts + ' Uhr' : ''), m.weekday ? 'Liefertag: ' + m.weekday : '', m.total + ' Artikel']
+    .filter(Boolean).join('  ·  ');
+  page.drawText(clean(meta, font), { x: M, y: y - 9, size: 9.5, font, color: GRAY });
+  y -= 18;
+  page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 1.5, color: GREEN });
+  y -= 16;
+
+  const sectionTitle = (title, color) => {
+    ensure(18 + 3 + 28);
+    page.drawText(clean(title, bold), { x: M, y: y - 12, size: 12.5, font: bold, color });
+    y -= 17;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 1.2, color });
+    y -= 7;
+  };
+
+  const row = (name, qty, plu, cat, notiz) => {
+    const SZ = 11, SM = 8.5, X0 = M + 18;
+    const qtyTxt = clean(qty + ' ×', bold);
+    const qtyW = bold.widthOfTextAtSize(qtyTxt, 11.5);
+    const maxW = CW - 18 - qtyW - 12;
+    const lines = wrap(name, font, SZ, maxW);
+    const metaTxt = [plu && plu !== '–' ? 'PLU ' + plu : '', cat || ''].filter(Boolean).join(' · ');
+    const nLines = notiz ? wrap('Notiz: ' + notiz, ital, 9.5, CW - 18) : [];
+    const h = lines.length * 14 + 6 + nLines.length * 12.5;
+    ensure(h);
+    const top = y;
+    page.drawRectangle({ x: M, y: top - 11, width: 10, height: 10, borderColor: hex('#999999'), borderWidth: 1 });
+    lines.forEach((ln, i) => {
+      page.drawText(ln, { x: X0, y: top - 10 - i * 14, size: SZ, font, color: INK });
+    });
+    // PLU/Kategorie hinten dran, wenn Platz ist
+    if (metaTxt) {
+      const last = lines[lines.length - 1];
+      const mt = clean(metaTxt, font);
+      const lx = X0 + font.widthOfTextAtSize(last, SZ) + 6;
+      if (lx + font.widthOfTextAtSize(mt, SM) <= M + CW - qtyW - 12) {
+        page.drawText(mt, { x: lx, y: top - 10 - (lines.length - 1) * 14, size: SM, font, color: GRAY });
+      }
+    }
+    page.drawText(qtyTxt, { x: W - M - qtyW, y: top - 10, size: 11.5, font: bold, color: INK });
+    let yy = top - lines.length * 14 - 1;
+    nLines.forEach(ln => { page.drawText(ln, { x: X0, y: yy - 9, size: 9.5, font: ital, color: hex('#555555') }); yy -= 12.5; });
+    y = top - h;
+    page.drawLine({ start: { x: M, y: y + 2 }, end: { x: W - M, y: y + 2 }, thickness: 0.6, color: LIGHT, dashArray: [1, 2] });
+  };
+
+  (m.groups || []).forEach((g, idx) => {
+    sectionTitle(g.name, supColors[idx % supColors.length]);
+    g.items.forEach(it => row(it.name, it.qty, it.plu, it.cat, it.notiz));
+    y -= 8;
+  });
+
+  if ((m.onetime || []).length) {
+    sectionTitle('Einmalige Artikel', hex('#555555'));
+    m.onetime.forEach(it => row(it.name, it.qty, '', '', ''));
+    y -= 8;
+  }
+
+  // Notizblock
+  const note = String(m.generalNote || '').trim();
+  if (note) {
+    const AMBER = hex('#D4830A');
+    const paras = note.split(/\n/);
+    const lines = [];
+    paras.forEach(p => { if (!p.trim()) lines.push(''); else wrap(p, font, 10.5, CW - 24).forEach(l => lines.push(l)); });
+    const h = 14 + 16 + lines.length * 14 + 10;
+    y -= 6;
+    if (h <= H - 2 * M) {
+      ensure(h);
+      page.drawRectangle({ x: M, y: y - h, width: CW, height: h, color: hex('#FFFBF0'), borderColor: AMBER, borderWidth: 1.5 });
+      page.drawText('NOTIZEN', { x: M + 12, y: y - 20, size: 9.5, font: bold, color: AMBER });
+      lines.forEach((ln, i) => { if (ln) page.drawText(ln, { x: M + 12, y: y - 38 - i * 14, size: 10.5, font, color: hex('#333333') }); });
+      y -= h;
+    } else {
+      ensure(40);
+      page.drawText('NOTIZEN', { x: M, y: y - 10, size: 9.5, font: bold, color: AMBER });
+      y -= 22;
+      lines.forEach(ln => { ensure(14); if (ln) page.drawText(ln, { x: M, y: y - 10, size: 10.5, font, color: hex('#333333') }); y -= 14; });
+    }
+  }
+
+  // Fußzeile
+  const pages = doc.getPages();
+  pages.forEach((p, i) => {
+    const t = `Seite ${i + 1} / ${pages.length}`;
+    p.drawText(t, { x: W - M - font.widthOfTextAtSize(t, 8), y: 22, size: 8, font, color: GRAY });
+    p.drawText('Einkaufsliste Großmarkt', { x: M, y: 22, size: 8, font, color: GRAY });
+  });
+
+  doc.setTitle('Einkaufsliste Großmarkt');
+  return await doc.save();
+}
+
+// Teilt die Bestellliste als PDF-Datei. true = erledigt, false = PDF ging nicht (dann Text-Fallback)
+async function sharePDFBestellung(model) {
+  let bytes;
+  try { bytes = await buildOrderPDF(model); }
+  catch (e) { console.error('[Hofmarkt] PDF erstellen fehlgeschlagen:', e); return false; }
+
+  const filename = `Einkaufsliste_${model.fileDate}.pdf`;
+  const file = new File([bytes], filename, { type: 'application/pdf' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Einkaufsliste Großmarkt' });
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return true;
+      console.warn('[Hofmarkt] share(files) fehlgeschlagen, lade PDF stattdessen herunter:', e);
+    }
+  }
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  showToast(`"${filename}" gespeichert`);
+  return true;
+}
+
+// ═══════════════════════════════════════════
 //  HISTORIE-EINTRAG TEILEN
 // ═══════════════════════════════════════════
 async function shareHistoryOrder(histIdx) {
@@ -7606,6 +7833,15 @@ async function shareHistoryOrder(histIdx) {
   }
   if (generalNote) text += `\n${'─'.repeat(32)}\n📝 Notizen:\n${generalNote}\n`;
   text += `\n${'─'.repeat(32)}\n${items.length + onetime.length} Artikel gesamt`;
+  // Bevorzugt als PDF-Datei teilen, Text nur als Notfall-Fallback
+  const pdfOk = await sharePDFBestellung({
+    ds, ts, weekday: o.weekday || '', fileDate: _isoLocal(dt),
+    groups: sortedSup.map(sup => ({ name: sup, items: bySupplier[sup].map(it => ({
+      name: it.name, plu: it.plu, cat: it.catname, qty: it.bestellen, notiz: it.notiz || '' })) })),
+    onetime: onetime.map(it => ({ name: it.name, qty: it.qty })),
+    generalNote, total: items.length + onetime.length
+  });
+  if (pdfOk) return;
   try {
     if (navigator.share) {
       await navigator.share({ title: 'Einkaufsliste Großmarkt', text });
@@ -7684,6 +7920,16 @@ async function shareList(mode) {
       text += `\n${'─'.repeat(32)}\n📝 Notizen:\n${generalNote}\n`;
     }
     text += `\n${'─'.repeat(32)}\n${allItems.length + onetimeItems.length} Artikel gesamt`;
+
+    // Bevorzugt als PDF-Datei teilen, Text nur als Notfall-Fallback
+    const pdfOk = await sharePDFBestellung({
+      ds, ts, weekday: orderDay || '', fileDate: _isoLocal(today),
+      groups: sortedSup.map(sup => ({ name: sup, items: bySupplier[sup].map(it => ({
+        name: it.name, plu: it.plu, cat: it.catname, qty: it.qty, notiz: it.notiz || '' })) })),
+      onetime: onetimeItems.map(it => ({ name: it.name, qty: it.qty })),
+      generalNote, total: allItems.length + onetimeItems.length
+    });
+    if (pdfOk) return;
 
     if (navigator.share) {
       await navigator.share({ title: 'Einkaufsliste Großmarkt', text });
@@ -8210,11 +8456,18 @@ function loadKiemleMapping() {
 }
 
 async function saveKiemleMapping() {
+  // Nur tatsächlich geänderte Einträge an den Server schicken (Upsert) –
+  // so überschreibt ein Gerät mit altem Stand nicht die Zuordnungen der anderen.
+  const changed = {};
   document.querySelectorAll('#kiemle-mapping-body select').forEach(sel => {
-    kiemleMapping[sel.dataset.hofmarkt] = sel.value;
+    const k = sel.dataset.hofmarkt;
+    if (kiemleMapping[k] !== sel.value) changed[k] = sel.value;
+    kiemleMapping[k] = sel.value;
   });
   localStorage.setItem('hofmarkt_kiemle_mapping', JSON.stringify(kiemleMapping));
-  try { await apiPost({action: 'saveKiemleMapping', mapping: kiemleMapping}); } catch(e) {}
+  if (Object.keys(changed).length) {
+    try { await apiPost({action: 'saveKiemleMapping', mapping: changed}); } catch(e) {}
+  }
   closeKiemleMapping();
   showToast('Kiemle Zuordnung gespeichert ✓');
 }
@@ -8462,11 +8715,16 @@ function loadMerzMapping() {
 }
 
 async function saveMerzMapping() {
+  const changed = {};
   document.querySelectorAll('#merz-mapping-body select').forEach(sel => {
-    merzMapping[sel.dataset.hofmarkt] = sel.value;
+    const k = sel.dataset.hofmarkt;
+    if (merzMapping[k] !== sel.value) changed[k] = sel.value;
+    merzMapping[k] = sel.value;
   });
   localStorage.setItem('hofmarkt_merz_mapping', JSON.stringify(merzMapping));
-  try { await apiPost({action: 'savemerzmapping', mapping: merzMapping}); } catch(e) {}
+  if (Object.keys(changed).length) {
+    try { await apiPost({action: 'savemerzmapping', mapping: changed}); } catch(e) {}
+  }
   closeMerzMapping();
   showToast('Merz Zuordnung gespeichert ✓');
 }
