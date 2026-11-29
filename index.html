@@ -735,394 +735,6 @@ header h1 {
 }
 .qty-input.filled {
   background: var(--ios-orange-fill);
-  border-color: rgba(banner.visible { display: flex; }
-.btn-cancel-edit {
-  margin-left: auto;
-  background: rgba(255,255,255,.18);
-  border: 0.5px solid rgba(255,255,255,.35);
-  border-radius: var(--r-pill);
-  color: #fff;
-  font-family: inherit;
-  font-size: .76rem;
-  font-weight: 600;
-  padding: 5px 12px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.btn-cancel-edit:active { opacity: .7; }
-
-/* ══ TAB BAR — iOS Segmented Control style ══════════ */
-.tabs {
-  z-index: 190;
-  background: rgba(242,242,247,.94);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  border-bottom: 0.33px solid var(--sep);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 0;
-}
-@media (prefers-color-scheme: dark) {
-  .tabs { background: rgba(28,28,30,.94); }
-}
-
-.tab-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 10px 4px 10px;
-  border: none;
-  background: transparent;
-  color: var(--label-3);
-  font-family: inherit;
-  cursor: pointer;
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .18s;
-  -webkit-user-select: none;
-  user-select: none;
-  overflow: hidden;
-}
-.tab-btn:active { background: var(--fill-4); }
-.tab-btn.active { color: var(--brand); }
-
-/* Icon */
-.tab-icon {
-  font-size: 1.3rem;
-  line-height: 1;
-  display: block;
-  transition: transform .22s var(--spring);
-}
-.tab-btn.active .tab-icon { transform: scale(1.1); }
-
-/* Label */
-.tab-label {
-  font-size: .58rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: .01em;
-  color: inherit;
-  display: block;
-}
-
-/* Active underline */
-.tab-btn::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 18%;
-  right: 18%;
-  height: 2.5px;
-  border-radius: 2px 2px 0 0;
-  background: var(--brand);
-  transform: scaleX(0);
-  transition: transform .24s var(--spring);
-}
-.tab-btn.active::after { transform: scaleX(1); }
-
-/* Tab panels */
-.tab-panel { display: none; padding: 14px 12px; }
-.tab-panel.active {
-  display: block;
-  animation: iosReveal .22s var(--ease-out) both;
-}
-
-/* ══ DAY BANNER ══════════════════════════════════════ */
-#day-banner {
-  background: var(--bg-grouped2);
-  border-radius: var(--r-card);
-  overflow: hidden;
-  margin-bottom: 14px;
-  box-shadow: var(--shadow-2);
-  transition: box-shadow .25s;
-}
-#day-banner.day-selected {
-  box-shadow: 0 0 0 2px var(--brand), var(--shadow-2);
-}
-
-#day-banner-pick-btn {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 16px;
-  background: linear-gradient(135deg, #2D6A1F 0%, #1a4010 100%);
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  -webkit-tap-highlight-color: transparent;
-  transition: filter .12s;
-}
-#day-banner-pick-btn:active { filter: brightness(.88); }
-.pick-icon { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
-.pick-label { flex: 1; }
-.pick-title { display: block; color: #fff; font-size: .94rem; font-weight: 700; letter-spacing: .006em; }
-.pick-sub   { display: block; color: rgba(255,255,255,.60); font-size: .74rem; margin-top: 3px; }
-.pick-arrow { color: rgba(255,255,255,.50); font-size: 1.1rem; flex-shrink: 0; }
-
-#day-banner-selected { display: none; padding: 12px 16px; align-items: center; gap: 10px; }
-#day-banner-selected.visible { display: flex; }
-#day-banner-date-text {
-  flex: 1;
-  font-size: .96rem;
-  font-weight: 700;
-  color: var(--brand);
-  letter-spacing: .006em;
-}
-
-#day-banner-weather {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: .8rem;
-  font-weight: 600;
-  color: var(--label-2);
-  background: var(--fill-3);
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background .12s;
-  -webkit-tap-highlight-color: transparent;
-}
-#day-banner-weather:active { background: var(--fill-2); }
-#day-banner-weather.hidden { display: none; }
-#day-banner-weather:not(.hidden) { animation: dbwFadeIn .35s var(--ease-out) both; }
-@keyframes dbwFadeIn {
-  from { opacity: 0; transform: translateX(4px) scale(.92); }
-  to   { opacity: 1; transform: none; }
-}
-#day-banner-weather .dbw-icon { font-size: .95rem; line-height: 1; }
-#day-banner-weather .dbw-rain { color: var(--ios-blue); margin-left: 2px; }
-
-.btn-banner-change {
-  background: var(--brand-tint);
-  border: none;
-  border-radius: var(--r-pill);
-  color: var(--brand);
-  font-family: inherit;
-  font-size: .78rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background .12s;
-}
-.btn-banner-change:active { background: var(--brand-tint2); }
-
-#day-banner-template { padding: 10px 12px 12px; }
-.btn-load-template {
-  width: 100%;
-  padding: 10px 14px;
-  background: var(--fill-4);
-  border: 0.5px solid var(--sep);
-  border-radius: var(--r-control);
-  font-family: inherit;
-  font-size: .84rem;
-  font-weight: 500;
-  color: var(--brand);
-  cursor: pointer;
-  text-align: left;
-  transition: background .12s;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-load-template:active { background: var(--fill-3); }
-
-/* ══ INSET GROUPED LIST (iOS Settings style) ════════ */
-/* Categories = iOS grouped sections with inset separators */
-.category {
-  background: var(--bg-grouped2);
-  border-radius: var(--r-card);
-  overflow: hidden;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-2);
-  border: 0.5px solid var(--card-border, var(--sep));
-  transition: box-shadow .18s;
-}
-.category.open { box-shadow: var(--shadow-3); }
-
-.cat-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 14px 14px 16px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  transition: filter .12s;
-}
-.cat-header:active { filter: brightness(.85); }
-
-.cat-header-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-
-.cat-icon {
-  font-size: 1.3rem;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.cat-name { font-size: .97rem; font-weight: 700; flex: 1; letter-spacing: .004em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cat-count {
-  font-size: .68rem;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  flex-shrink: 0;
-}
-.chevron {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(0,0,0,.10);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: .6rem;
-  transition: transform .24s var(--spring);
-  flex-shrink: 0;
-}
-@media (prefers-color-scheme: dark) { .chevron { background: rgba(255,255,255,.10); } }
-.category.open .chevron { transform: rotate(180deg); }
-
-.cat-items {
-  display: none;
-  border-top: 0.33px solid var(--sep);
-}
-.category.open .cat-items { display: block; }
-.category.all-hidden { display: none; }
-
-/* Column headers */
-.col-headers {
-  display: flex;
-  align-items: center;
-  padding: 4px 16px 4px;
-  gap: 6px;
-  background: var(--fill-4);
-  border-bottom: 0.33px solid var(--sep);
-}
-.col-headers span {
-  font-size: .58rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--label-3);
-}
-.ch-plu      { min-width: 28px; text-align: right; }
-.ch-name     { flex: 1; }
-.ch-bestand  { width: 62px; text-align: center; flex-shrink: 0; }
-.ch-bestellen{ width: 62px; text-align: center; flex-shrink: 0; }
-.ch-notiz    { flex: 1; }
-.ch-actions  { width: 24px; }
-
-/* ══ LIST ROWS — iOS UITableViewCell style ══════════ */
-.item {
-  display: flex;
-  flex-direction: column;
-  padding: 7px 16px;
-  gap: 5px;
-  border-bottom: 0.33px solid var(--sep);
-  background: var(--bg-grouped2);
-  transition: background .1s;
-  -webkit-tap-highlight-color: transparent;
-}
-.item:last-child { border-bottom: none; }
-.item.hidden { display: none; }
-.item:active { background: var(--fill-4); }
-
-.item-main { display: flex; align-items: center; gap: 6px; }
-.item-notiz-row { display: flex; padding-left: 34px; }
-
-.plu-num {
-  min-width: 26px;
-  text-align: right;
-  font-size: .66rem;
-  font-weight: 500;
-  color: var(--label-4);
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .01em;
-  opacity: .85;
-}
-.plu-name {
-  flex: 1;
-  font-size: .94rem;
-  font-weight: 500;
-  letter-spacing: .006em;
-  color: var(--label);
-}
-
-/* Info rows */
-.item-info {
-  display: flex;
-  align-items: center;
-  padding: 7px 16px;
-  gap: 6px;
-  border-bottom: 0.33px solid var(--sep);
-  background: var(--bg-grouped2);
-}
-.item-info:last-child { border-bottom: none; }
-.item-info.hidden { display: none; }
-.item-info .plu-name { font-size: .88rem; color: var(--label-2); }
-
-.info-tag {
-  font-size: .58rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  background: var(--fill-3);
-  color: var(--label-3);
-  padding: 2px 7px;
-  border-radius: var(--r-pill);
-  flex-shrink: 0;
-}
-.user-badge {
-  font-size: .58rem;
-  font-weight: 700;
-  background: var(--ios-green-fill);
-  color: var(--ios-green);
-  padding: 2px 7px;
-  border-radius: var(--r-pill);
-  flex-shrink: 0;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
-/* ══ INPUTS — iOS text field style ══════════════════ */
-.qty-input {
-  width: 62px;
-  flex-shrink: 0;
-  padding: 6px 4px;
-  background: var(--fill-3);
-  border: 0.5px solid transparent;
-  border-radius: var(--r-control);
-  font-family: inherit;
-  font-size: .9rem;
-  font-weight: 400;
-  text-align: center;
-  color: var(--label);
-  outline: none;
-  transition: background .15s, border-color .15s, box-shadow .15s;
-  -moz-appearance: textfield;
-  font-variant-numeric: tabular-nums;
-  -webkit-tap-highlight-color: transparent;
-}
-.qty-input::-webkit-outer-spin-button,
-.qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
-.qty-input:focus {
-  background: var(--bg-grouped2);
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3.5px rgba(45,106,31,.16);
-}
-.qty-input.filled {
-  background: var(--ios-orange-fill);
   border-color: rgba(255,149,0,.40);
   color: var(--ios-orange);
   font-weight: 700;
@@ -3339,6 +2951,23 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 .item-avg-hint .hint-conf.conf-mid{background:var(--ios-orange-fill);color:var(--ios-orange)}
 .item-avg-hint .hint-conf.conf-low{background:var(--ios-red-fill);color:var(--ios-red)}
 .item-avg-hint .hint-note{color:var(--label-3)}
+
+/* ══ Wisch-Aktionen (Bearbeiten / Teilen / Drucken) + Kontext-Chips ══ */
+.hswipe-act{width:216px!important}
+.hswipe-act button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 2px}
+.hswipe-act button .ico{width:1.3em;height:1.3em}
+.hswipe-act button span{font-size:.72rem}
+.hs-share{background:var(--ios-green)}
+.hs-print{background:#636366}
+.hswipe.open .history-entry-header{transform:translateX(-216px)!important}
+.hist-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.7rem;color:var(--label-3);margin-top:3px}
+.hist-ctx .ico{width:1em;height:1em;vertical-align:-.15em}
+.hist-ctx .dot{opacity:.5}
+.learn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--separator,rgba(120,120,128,.2));font-size:.85rem}
+.learn-row:last-child{border-bottom:none}
+.learn-val{font-weight:700;white-space:nowrap}
+.learn-val.pos{color:var(--ios-green)}.learn-val.neg{color:var(--ios-red)}.learn-val.off{color:var(--label-3);font-weight:500;font-size:.75rem}
+.learn-meta{font-size:.75rem;color:var(--label-3);padding:2px 2px 8px}
 </style>
 </head>
 <body>
@@ -3902,6 +3531,15 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
       <div class="top-products-list" id="top-products-list">
         <div class="tab-empty">Lade Daten...</div>
       </div>
+    </div>
+
+    <!-- 6b. Gelernte Einflüsse -->
+    <div class="chart-card full-width" id="learn-card">
+      <div class="chart-header">
+        <h3><i data-ico="sparkle"></i> Was die Empfehlung gelernt hat</h3>
+        <div class="chart-legend">Einfluss von Wetter, Ferien und Feiertagen auf deine Bestellmengen</div>
+      </div>
+      <div id="learn-body"></div>
     </div>
 
     <!-- 7. Prognose -->
@@ -4556,6 +4194,7 @@ async function init() {
     saveOfflineCache();
     buildUI();
     try { await flushSyncQueue(); } catch(e) {}
+    setTimeout(() => backfillContexts().catch(() => {}), 3500);
   } catch(e) {
     sheetsOnline = false;
     console.error('[Hofmarkt] Verbindung zu Google Sheets fehlgeschlagen:', e);
@@ -4685,7 +4324,7 @@ function enterEditMode(histIdx) {
     document.querySelectorAll('.day-btn').forEach(b =>
       b.classList.toggle('selected', b.dataset.day === orderDay));
     document.getElementById('modal-ok-btn').disabled = false;
-    const editDateISO = new Date(order.savedAt).toISOString().slice(0,10);
+    const editDateISO = order.orderDate || orderDateOf(order) || new Date(order.savedAt).toISOString().slice(0,10);
     orderDate = editDateISO;
     loadWeatherAndHolidays(orderDay, editDateISO);
   }
@@ -4964,6 +4603,7 @@ async function confirmSave() {
     const hasBestellen = items.some(i => i.bestellen > 0);
     const order = {
       savedAt: new Date().toISOString(),
+      orderDate: orderDate || _isoLocal(new Date()),
       weekday: day,
       hasBestand,
       hasBestellen,
@@ -5001,6 +4641,7 @@ async function confirmSave() {
   buildUI();
   btn.disabled = false;
   btn.textContent = 'Speichern';
+  setTimeout(() => backfillContexts().catch(() => {}), 2500);
 }
 
 // ═══════════════════════════════════════════
@@ -5355,7 +4996,7 @@ async function _checkHolidaysInner(isoDate) {
 const TREND_PCT = 0.10;          // ab ±10 % gilt ein Trend als steigend/fallend (überall gleich)
 const TREND_STRONG = 0.25;       // ab ±25 % „stark" (Doppelpfeil)
 const FORECAST_USE_WEATHER = true;
-const orderCtx = { weather: null, holiday: null, holidayIso: '' };   // wird beim Tagwechsel gefüllt
+const orderCtx = { weather: null, holiday: null, holidayIso: '', flags: null };   // wird beim Tagwechsel gefüllt
 
 const _ordIdx = new WeakMap();
 function _orderItem(o, catid, name) {
@@ -5372,9 +5013,9 @@ function _orderItem(o, catid, name) {
 let _fcSig = '';
 const _fcPools = new Map(), _fcCache = new Map();
 function _fcCheck() {
-  let del = 0, ed = '';
-  for (const o of rawHistory) { if (o.deleted) del++; if (o.editedAt && o.editedAt > ed) ed = o.editedAt; }
-  const sig = rawHistory.length + '|' + del + '|' + ed + '|' + (rawHistory[0] ? rawHistory[0].savedAt : '');
+  let del = 0, ed = '', cx = 0;
+  for (const o of rawHistory) { if (o.deleted) del++; if (o.context) cx++; if (o.editedAt && o.editedAt > ed) ed = o.editedAt; }
+  const sig = rawHistory.length + '|' + del + '|' + cx + '|' + ed + '|' + (rawHistory[0] ? rawHistory[0].savedAt : '');
   if (sig !== _fcSig) { _fcSig = sig; _fcPools.clear(); _fcCache.clear(); }
 }
 function _fcPool(day) {
@@ -5505,13 +5146,25 @@ function forecastNextValue(day, catid, name, bestand) {
     f *= adj;
     if (Math.abs(adj - 1) >= 0.03) notes.push('Saison ' + fmtPct(adj - 1));
   }
-  const wf = _weatherFactor(catid, iso);
-  if (wf) { f *= wf; pct -= 2; notes.push('Wetter ' + fmtPct(wf - 1)); }
+  // Gelernter Einfluss von Wetter/Ferien/Feiertagen (aus gespeicherten Kontexten) – sonst Faustregel
+  const lf = _learnedFactor(day, catid, iso);
+  if (lf) {
+    f *= lf.factor;
+    lf.parts.filter(p => Math.abs(p.c) >= 0.02)
+      .sort((a, b) => Math.abs(b.c) - Math.abs(a.c)).slice(0, 2)
+      .forEach(p => notes.push(_CTX_SHORT[p.j] + ' ' + fmtPct(p.c)));
+  } else {
+    const wf = _weatherFactor(catid, iso);
+    if (wf) { f *= wf; pct -= 2; notes.push('Wetter (Faustregel) ' + fmtPct(wf - 1)); }
+  }
 
   const h = orderCtx.holiday;
   if (h && h.iso === iso) {
-    pct -= h.type === 'Feiertag' ? 15 : 8;
-    notes.push(h.type + ' – Abweichung möglich');
+    const learnedThis = lf && lf.model.mask[h.type === 'Feiertag' ? 2 : 3];
+    if (!learnedThis) {                                   // noch nicht genug Daten gelernt → unsicherer
+      pct -= h.type === 'Feiertag' ? 15 : 8;
+      notes.push(h.type + ' – Abweichung möglich');
+    }
   }
 
   let usedBestand = false;
@@ -5576,6 +5229,350 @@ function updateAvgHintFor(itemEl) {
 function updateAvgHints() {
   _fcCheck();
   document.querySelectorAll('#main .item').forEach(updateAvgHintFor);
+}
+
+
+// ═══════════════════════════════════════════
+//  KONTEXT: Wetter, Feiertage, Ferien – speichern und daraus lernen
+//  Jede Bestellung bekommt (nachträglich, sobald der Markttag vorbei ist) ein
+//  `context` mit den tatsächlichen Werten dieses Tages. Daraus lernt die App,
+//  wie stark Temperatur, Regen, Feiertag, Ferien und „Tag vor/nach Feiertag“
+//  die Bestellmenge je Kategorie verändern.
+// ═══════════════════════════════════════════
+const _isoLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const _WEEKDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const _CTX_SHORT = ['Temperatur', 'Regen', 'Feiertag', 'Ferien', 'Feiertagsnähe'];
+const _CTX_LONG  = ['Temperatur (je +10 °C wärmer)', 'Regen (ab 2 mm)', 'Feiertag', 'Schulferien', 'Tag vor/nach Feiertag'];
+
+// Markttag einer Bestellung: gespeichertes orderDate, sonst Speicherdatum (ggf. auf passenden Wochentag vorgezogen)
+function orderDateOf(o) {
+  if (o.orderDate) return o.orderDate;
+  const s = new Date(o.savedAt);
+  if (isNaN(s)) return '';
+  const d = new Date(s.getFullYear(), s.getMonth(), s.getDate(), 12);
+  if (o.weekday && _WEEKDAYS.includes(o.weekday)) {
+    for (let i = 0; i < 7 && _WEEKDAYS[d.getDay()] !== o.weekday; i++) d.setDate(d.getDate() + 1);
+  }
+  return _isoLocal(d);
+}
+
+const _holMem = {};
+async function _feiertageYear(year) {
+  if (_holMem[year]) return _holMem[year];
+  const key = 'hofmarkt_feiertage_' + year;
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return (_holMem[year] = c); } catch(e) {}
+  const r = await fetch(`https://feiertage-api.de/api/?jahr=${year}&nur_land=BW`);
+  if (!r.ok) throw new Error('feiertage ' + r.status);
+  const data = await r.json(), map = {};
+  Object.entries(data).forEach(([name, info]) => { if (info && info.datum) map[info.datum] = name; });
+  _holMem[year] = map;
+  try { localStorage.setItem(key, JSON.stringify(map)); } catch(e) {}
+  return map;
+}
+
+async function _ferienRange(fromISO, toISO) {              // → [{start,end,name}]
+  try {
+    const r = await fetch(`https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BW&languageIsoCode=DE&validFrom=${fromISO}&validTo=${toISO}`, {headers:{Accept:'application/json'}});
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d)) return d.map(x => ({start: x.startDate, end: x.endDate, name: (x.name && x.name[0] && x.name[0].text) || 'Schulferien'}));
+    }
+  } catch(e) {}
+  const out = [];
+  for (let y = +fromISO.slice(0, 4); y <= +toISO.slice(0, 4); y++) {
+    const r = await fetch(`https://ferien-api.de/api/v1/holidays/BW/${y}`);
+    if (!r.ok) throw new Error('ferien ' + r.status);
+    (await r.json()).forEach(f => out.push({start: (f.start || '').slice(0, 10), end: (f.end || '').slice(0, 10), name: f.name || 'Schulferien'}));
+  }
+  return out;
+}
+
+async function _weatherRange(loc, fromISO, toISO) {        // → { 'yyyy-mm-dd': {tmax,tmin,rain,code} }
+  const out = {};
+  const cut = _isoLocal(new Date(Date.now() - 85 * 864e5));   // ältere Tage über das Archiv
+  const vars = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum';
+  const pull = async (base, a, b) => {
+    const r = await fetch(`${base}?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${a}&end_date=${b}&daily=${vars}&timezone=Europe%2FBerlin`);
+    if (!r.ok) throw new Error('wetter ' + r.status);
+    const d = (await r.json()).daily;
+    if (!d || !d.time) return;
+    d.time.forEach((t, i) => {
+      if (d.temperature_2m_max[i] == null) return;
+      out[t] = {tmax: d.temperature_2m_max[i], tmin: d.temperature_2m_min[i], rain: d.precipitation_sum[i] || 0, code: d.weather_code ? d.weather_code[i] : null};
+    });
+  };
+  if (fromISO < cut) await pull('https://archive-api.open-meteo.com/v1/archive', fromISO, toISO < cut ? toISO : cut);
+  const a = fromISO > cut ? fromISO : cut;
+  if (a <= toISO) await pull('https://api.open-meteo.com/v1/forecast', a, toISO);
+  return out;
+}
+
+function _buildContext(iso, w, feiertage, ferien) {
+  const d = new Date(iso + 'T12:00:00');
+  const prev = _isoLocal(new Date(d.getTime() - 864e5)), next = _isoLocal(new Date(d.getTime() + 864e5));
+  const fn = feiertage[iso] || null;
+  const fe = ferien.find(f => f.start && f.end && iso >= f.start && iso <= f.end);
+  const r1 = x => Math.round(x * 10) / 10;
+  return {
+    v: 1, tmax: r1(w.tmax), tmin: r1(w.tmin), rain: r1(w.rain || 0), code: w.code,
+    feiertag: fn, ferien: fe ? fe.name : null,
+    nearFeiertag: !fn && (!!feiertage[prev] || !!feiertage[next])
+  };
+}
+
+async function _feiertageFor(dates) {                      // Feiertage aller Jahre (inkl. ±1 Tag) zusammenführen
+  const years = new Set();
+  dates.forEach(s => {
+    const d = new Date(s + 'T12:00:00');
+    [-1, 0, 1].forEach(k => years.add(+_isoLocal(new Date(d.getTime() + k * 864e5)).slice(0, 4)));
+  });
+  const all = {};
+  for (const y of years) Object.assign(all, await _feiertageYear(y));
+  return all;
+}
+
+// Kalender-Flags für den gerade gewählten Markttag (für die Empfehlung)
+async function loadNowFlags(iso) {
+  if (!iso || (orderCtx.flags && orderCtx.flags.iso === iso)) return;
+  try {
+    const hol = await _feiertageFor([iso]);
+    const fer = await _ferienRange(iso, iso);
+    const c = _buildContext(iso, {tmax: 0, tmin: 0, rain: 0, code: null}, hol, fer);
+    orderCtx.flags = {iso, feiertag: !!c.feiertag, ferien: !!c.ferien, near: !!c.nearFeiertag};
+    updateAvgHints();
+  } catch(e) { /* offline → Empfehlung ohne Kalender-Einfluss */ }
+}
+
+// Fehlenden Kontext für vergangene Bestellungen holen, lokal speichern und ans Sheet schicken
+let _ctxRunning = false;
+async function backfillContexts() {
+  if (_ctxRunning) return;
+  if (Date.now() - (+localStorage.getItem('hofmarkt_ctx_fail') || 0) < 36e5) return;   // nach Fehler 1 h Pause
+  const today = _isoLocal(new Date());
+  const todo = [];
+  rawHistory.forEach(o => {
+    if (o.deleted || o.context || !o.weekday) return;
+    const date = orderDateOf(o);
+    if (date && date < today) todo.push({o, date});          // nur Tage, die vorbei sind (echte Werte)
+  });
+  if (!todo.length) return;
+  _ctxRunning = true;
+  let more = false;
+  try {
+    todo.sort((a, b) => b.date.localeCompare(a.date));       // neueste zuerst
+    const batch = todo.slice(0, 120);
+    more = todo.length > batch.length;
+    const groups = {};
+    batch.forEach(t => {
+      const loc = DAY_LOCATIONS[t.o.weekday] || DAY_LOCATIONS.Montag;
+      const k = loc.lat + ',' + loc.lon;
+      (groups[k] = groups[k] || {loc, dates: []}).dates.push(t.date);
+    });
+    const weather = {};
+    for (const [k, g] of Object.entries(groups)) {
+      const ds = g.dates.slice().sort();
+      weather[k] = await _weatherRange(g.loc, ds[0], ds[ds.length - 1]);
+    }
+    const dates = batch.map(t => t.date).sort();
+    const feiertage = await _feiertageFor(dates);
+    const ferien = await _ferienRange(dates[0], dates[dates.length - 1]);
+    const out = [];
+    batch.forEach(t => {
+      const loc = DAY_LOCATIONS[t.o.weekday] || DAY_LOCATIONS.Montag;
+      const w = (weather[loc.lat + ',' + loc.lon] || {})[t.date];
+      if (!w) return;
+      t.o.context = _buildContext(t.date, w, feiertage, ferien);
+      if (!t.o.orderDate) t.o.orderDate = t.date;
+      out.push({savedAt: t.o.savedAt, orderDate: t.date, context: t.o.context});
+    });
+    if (out.length) {
+      saveOfflineCache();
+      updateAvgHints();
+      const tab = document.getElementById('tab-historie');
+      if (tab && tab.classList.contains('active')) renderHistory(getFilteredHistory(), {keepOpen: true});
+      for (let i = 0; i < out.length; i += 40) {
+        try { await apiPost({action: 'saveContext', contexts: out.slice(i, i + 40)}); } catch(e) { break; }
+      }
+    }
+  } catch(e) {
+    console.warn('[Hofmarkt] Kontext nachtragen fehlgeschlagen:', e);
+    try { localStorage.setItem('hofmarkt_ctx_fail', String(Date.now())); } catch(_) {}
+    more = false;
+  } finally {
+    _ctxRunning = false;
+  }
+  if (more) setTimeout(() => backfillContexts().catch(() => {}), 1500);
+}
+
+function ctxChipHTML(o) {
+  const c = o.context;
+  if (!c) return '';
+  const bits = [];
+  if (c.tmax != null) bits.push(`${ico(WMO_ICON[c.code] || 'partly')} ${Math.round(c.tmax)}°`);
+  if (c.rain > 0) bits.push(`${ico('drop')} ${(+c.rain).toFixed(1)} mm`);
+  if (c.feiertag) bits.push(`${ico('party')} ${esc(c.feiertag)}`);
+  if (c.ferien) bits.push(`${ico('beach')} Ferien`);
+  return bits.length ? `<div class="hist-ctx">${bits.join('<span class="dot">·</span>')}</div>` : '';
+}
+
+// ── Lernen ──
+const _ctxX = c => [c.tmax / 10, c.rain >= 2 ? 1 : 0, c.feiertag ? 1 : 0, c.ferien ? 1 : 0, c.nearFeiertag ? 1 : 0];
+
+function _ridge(X, y, lambda, mask) {                       // Ridge-Regression (kleine Gleichungssysteme)
+  const k = X[0].length, idx = [];
+  for (let j = 0; j < k; j++) if (mask[j]) idx.push(j);
+  const m = idx.length, beta = new Array(k).fill(0);
+  if (!m) return beta;
+  const A = Array.from({length: m}, () => new Array(m + 1).fill(0));
+  X.forEach((row, r) => idx.forEach((j, a) => {
+    A[a][m] += row[j] * y[r];
+    idx.forEach((j2, b) => { A[a][b] += row[j] * row[j2]; });
+  }));
+  for (let a = 0; a < m; a++) A[a][a] += lambda;
+  for (let i = 0; i < m; i++) {
+    let p = i;
+    for (let r = i + 1; r < m; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    [A[i], A[p]] = [A[p], A[i]];
+    const d = A[i][i] || 1e-9;
+    for (let c = i; c <= m; c++) A[i][c] /= d;
+    for (let r = 0; r < m; r++) if (r !== i) { const f = A[r][i]; for (let c = i; c <= m; c++) A[r][c] -= f * A[i][c]; }
+  }
+  idx.forEach((j, a) => { beta[j] = A[a][m]; });
+  return beta;
+}
+const _mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+
+function getContextModel() {
+  _fcCheck();
+  if (_fcCache.has('MODEL')) return _fcCache.get('MODEL');
+  let model = null;
+  try { model = _learnContext(); } catch(e) { console.warn('[Hofmarkt] Lernen fehlgeschlagen:', e); }
+  _fcCache.set('MODEL', model);
+  return model;
+}
+
+function _learnContext() {
+  // 1) Je Produkt: Menge relativ zu den Nachbar-Bestellungen (±3 Märkte). So bleiben langsame
+  //    Saison-Trends draußen und es zählt nur die kurzfristige Abweichung (Wetter, Ferien, …).
+  const prod = new Map();
+  rawHistory.forEach(o => {
+    if (o.deleted) return;
+    const d = orderDateOf(o); if (!d) return;
+    (o.items || []).forEach(it => {
+      if (!(it.bestellen > 0)) return;
+      const k = it.catid + '|' + it.name;
+      (prod.get(k) || prod.set(k, []).get(k)).push({d, q: it.bestellen, o, catid: it.catid});
+    });
+  });
+  const perOrder = new Map();                                  // order → {all:{s,n}, cat:{id:{s,n}}}
+  prod.forEach(list => {
+    list.sort((a, b) => a.d.localeCompare(b.d));
+    list.forEach((e, i) => {
+      if (!e.o.context) return;
+      const nb = [];
+      for (let j = Math.max(0, i - 3); j <= Math.min(list.length - 1, i + 3); j++) if (j !== i) nb.push(list[j].q);
+      if (nb.length < 4) return;
+      const base = _med(nb); if (!(base > 0)) return;
+      const y = Math.max(-0.8, Math.min(1.5, e.q / base - 1));
+      let p = perOrder.get(e.o); if (!p) perOrder.set(e.o, p = {all: {s: 0, n: 0}, cat: {}});
+      p.all.s += y; p.all.n++;
+      const c = p.cat[e.catid] || (p.cat[e.catid] = {s: 0, n: 0}); c.s += y; c.n++;
+    });
+  });
+  // 2) Beobachtungen: eine je Bestellung (global) bzw. je Bestellung+Kategorie
+  const G = {X: [], y: []}, C = {};
+  perOrder.forEach((p, o) => {
+    const x = _ctxX(o.context);
+    if (p.all.n >= 3) { G.X.push(x); G.y.push(p.all.s / p.all.n); }
+    Object.entries(p.cat).forEach(([id, c]) => {
+      if (c.n < 2) return;
+      (C[id] = C[id] || {X: [], y: []}).X.push(x); C[id].y.push(c.s / c.n);
+    });
+  });
+  if (G.X.length < 12) return {ready: false, nRows: G.X.length};
+  // 3) Welche Merkmale haben genug Daten?
+  const k = 5, mask = new Array(k).fill(false), counts = new Array(k).fill(0);
+  const col = j => G.X.map(r => r[j]);
+  const t = col(0), tm = _mean(t);
+  const sd = Math.sqrt(_mean(t.map(v => (v - tm) ** 2)));
+  mask[0] = sd * 10 >= 3;                                      // Temperatur schwankt mind. ~3 °C
+  for (let j = 1; j < k; j++) {
+    const on = col(j).filter(v => v === 1).length;
+    counts[j] = on;
+    mask[j] = on >= 3 && G.X.length - on >= 3;
+  }
+  const xbar = Array.from({length: k}, (_, j) => _mean(col(j)));
+  const center = (X, mu) => X.map(r => r.map((v, j) => v - mu[j]));
+  const yb = _mean(G.y);
+  const g = _ridge(center(G.X, xbar), G.y.map(v => v - yb), 4, mask);
+  // 4) Je Kategorie: Abweichung vom globalen Muster (stärker geglättet)
+  const cat = {};
+  Object.entries(C).forEach(([id, d]) => {
+    if (d.X.length < 8) return;
+    const mu = Array.from({length: k}, (_, j) => _mean(d.X.map(r => r[j])));
+    const Xc = center(d.X, mu), ym = _mean(d.y);
+    const res = d.y.map((v, i) => (v - ym) - Xc[i].reduce((s, xv, j) => s + xv * g[j], 0));
+    const delta = _ridge(Xc, res, 8, mask);
+    cat[id] = g.map((b, j) => b + delta[j]);
+  });
+  return {ready: true, g, cat, mask, xbar, counts, nRows: G.X.length, tSd: sd * 10};
+}
+
+function _refX(day, model) {                                   // typischer Kontext der Märkte, auf denen die Basis-Menge beruht
+  const key = 'R|' + (day || '*');
+  if (_fcCache.has(key)) return _fcCache.get(key);
+  const rows = _fcPool(day).slice(0, 10).filter(o => o.context).map(o => _ctxX(o.context));
+  const ref = rows.length >= 3 ? model.xbar.map((_, j) => _mean(rows.map(r => r[j]))) : model.xbar.slice();
+  _fcCache.set(key, ref);
+  return ref;
+}
+
+function _nowX(ref, iso) {                                     // unbekannte Merkmale = Referenz (kein Effekt)
+  const x = ref.slice();
+  let known = false;
+  const w = orderCtx.weather;
+  if (w && w.iso === iso && typeof w.tmax === 'number') { x[0] = w.tmax / 10; x[1] = w.rain >= 2 ? 1 : 0; known = true; }
+  const f = orderCtx.flags;
+  if (f && f.iso === iso) { x[2] = f.feiertag ? 1 : 0; x[3] = f.ferien ? 1 : 0; x[4] = f.near ? 1 : 0; known = true; }
+  return known ? x : null;
+}
+
+function _learnedFactor(day, catid, iso) {
+  const model = getContextModel();
+  if (!model || !model.ready || !iso) return null;
+  const ref = _refX(day, model), x = _nowX(ref, iso);
+  if (!x) return null;
+  const beta = model.cat[catid] || model.g;
+  const parts = beta.map((b, j) => ({j, c: b * (x[j] - ref[j])}));
+  const eff = parts.reduce((s, p) => s + p.c, 0);
+  return {factor: Math.min(1.35, Math.max(0.75, 1 + eff)), parts, model};
+}
+
+// Analyse-Tab: was wurde gelernt?
+function renderLearnedEffects() {
+  const el = document.getElementById('learn-body');
+  if (!el) return;
+  const withCtx = rawHistory.filter(o => !o.deleted && o.context).length;
+  const total = rawHistory.filter(o => !o.deleted).length;
+  const model = getContextModel();
+  let html = `<div class="learn-meta">Kontext gespeichert für ${withCtx} von ${total} Bestellungen.</div>`;
+  if (!model || !model.ready) {
+    html += `<div class="learn-meta">Noch zu wenig Daten zum Lernen (ab ca. 12 Bestellungen mit Kontext). `
+         + `${model ? 'Aktuell: ' + model.nRows + '.' : ''}</div>`;
+    el.innerHTML = html; return;
+  }
+  _CTX_LONG.forEach((name, j) => {
+    const b = model.g[j];
+    if (!model.mask[j]) {
+      const why = j === 0 ? 'zu wenig Temperaturunterschied' : `erst ${model.counts[j]}× vorgekommen (mind. 3 nötig)`;
+      html += `<div class="learn-row"><span>${name}</span><span class="learn-val off">${why}</span></div>`;
+    } else {
+      const pct = Math.round(b * 100);
+      html += `<div class="learn-row"><span>${name}</span><span class="learn-val ${pct > 0 ? 'pos' : pct < 0 ? 'neg' : ''}">${pct > 0 ? '+' : ''}${pct} %</span></div>`;
+    }
+  });
+  html += `<div class="learn-meta" style="padding-top:8px">Durchschnittlicher Einfluss auf die Bestellmenge, gelernt aus ${model.nRows} Bestellungen. Je Kategorie weicht er teils ab.</div>`;
+  el.innerHTML = html;
 }
 
 // ═══════════════════════════════════════════
@@ -5956,6 +5953,7 @@ async function loadMiniWeather(day, isoDate) {
   if (!isoDate) { chip.classList.add('hidden'); return; }
 
   const reqId = ++_miniWeatherReqId;
+  loadNowFlags(isoDate);
   const loc = DAY_LOCATIONS[day] || DAY_LOCATIONS['Montag'];
 
   try {
@@ -6414,11 +6412,12 @@ function renderHistory(orders, opts){
     ` : '';
 
     return `<div class="history-entry" id="${domId}">
-      <div class="hswipe"><div class="hswipe-act"><button class="hs-edit" onclick="enterEditMode(${histIdx})">Bearbeiten</button><button class="hs-del" data-hold="delHist" data-arg="${histIdx}">Löschen<br><small>halten</small></button></div><div class="history-entry-header${headerCls}" onclick="toggleHistEntry('${domId}')">
+      <div class="hswipe"><div class="hswipe-act"><button class="hs-edit" onclick="enterEditMode(${histIdx})">${ico('edit','1.3em','#fff')}<span>Bearbeiten</span></button><button class="hs-share" onclick="this.closest('.hswipe').classList.remove('open');shareHistoryOrder(${histIdx})">${ico('share','1.3em','#fff')}<span>Teilen</span></button><button class="hs-print" onclick="this.closest('.hswipe').classList.remove('open');printHistoryOrder(${histIdx})">${ico('printer','1.3em','#fff')}<span>Drucken</span></button></div><div class="history-entry-header${headerCls}" onclick="toggleHistEntry('${domId}')">
         <div>
           <div class="hist-weekday">${weekdayText}</div>
           <div class="hist-created">Erstellt: ${ds}, ${ts} Uhr · ${metaParts.join(' · ')}</div>
           ${editedBadge}
+          ${ctxChipHTML(o)}
         </div>
         <span class="hist-chev">▶</span>
       </div></div>
@@ -6553,6 +6552,7 @@ function renderAnalysis(){
     () => { renderLastYearChart(orders); setP(92, 'Top-Produkte & Prognose …'); },
     () => { renderTopProducts(orders); populateForecastSelect(orders); setP(96, 'Durchschnitte …'); },
     () => {
+      renderLearnedEffects();
       renderDetailedAverages(orders);
       setP(100, orders.length + ' Bestellungen analysiert ✓');
       setTimeout(() => { prog.style.display='none'; }, 1500);
