@@ -2944,6 +2944,13 @@ header h1 { font-size: 1.3rem; letter-spacing: -.02em; }
 .history-entry.pop-in{animation:histIn .28s ease both}
 @keyframes histIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.history-entry.pop-in{animation:none}}
+
+/* ══ Empfehlung: Sicherheit in % ══════════════════════ */
+.item-avg-hint .hint-conf{font-weight:700;font-size:.92em;padding:1px 7px;border-radius:99px;background:var(--fill-3);color:var(--label-2)}
+.item-avg-hint .hint-conf.conf-high{background:var(--ios-green-fill);color:var(--ios-green)}
+.item-avg-hint .hint-conf.conf-mid{background:var(--ios-orange-fill);color:var(--ios-orange)}
+.item-avg-hint .hint-conf.conf-low{background:var(--ios-red-fill);color:var(--ios-red)}
+.item-avg-hint .hint-note{color:var(--label-3)}
 </style>
 </head>
 <body>
@@ -4883,6 +4890,13 @@ async function loadWeatherAndHolidays(day, isoDate) {
 }
 
 async function checkHolidaysAndVacations(isoDate) {
+  if (orderCtx.holiday && orderCtx.holiday.iso !== isoDate) orderCtx.holiday = null;
+  orderCtx.holidayIso = isoDate;
+  try { await _checkHolidaysInner(isoDate); }
+  finally { if (!orderDate || orderDate === isoDate) updateAvgHints(); }
+}
+
+async function _checkHolidaysInner(isoDate) {
   const year = isoDate.slice(0, 4);
   const el   = document.getElementById('wp-holiday');
   const txt  = document.getElementById('wp-holiday-text');
@@ -4895,6 +4909,7 @@ async function checkHolidaysAndVacations(isoDate) {
       const data = await r.json();
       for (const [name, info] of Object.entries(data)) {
         if (info.datum === isoDate) {
+          orderCtx.holiday = {type:'Feiertag', name, iso:isoDate};
           txt.innerHTML = `${ico('party')} Feiertag: ${esc(name)}`;
           el.classList.remove('hidden');
           return;
@@ -4914,6 +4929,7 @@ async function checkHolidaysAndVacations(isoDate) {
       const data = await r.json();
       if (data && data.length > 0) {
         const ferienName = data[0].name?.[0]?.text || 'Schulferien';
+        orderCtx.holiday = {type:'Ferien', name:ferienName, iso:isoDate};
         txt.innerHTML = `${ico('beach')} ${esc(ferienName)} (BW)`;
         el.classList.remove('hidden');
         return;
@@ -4930,6 +4946,7 @@ async function checkHolidaysAndVacations(isoDate) {
         const start = ferien.start?.slice(0, 10);
         const end   = ferien.end?.slice(0, 10);
         if (start && end && isoDate >= start && isoDate <= end) {
+          orderCtx.holiday = {type:'Ferien', name:ferien.name || 'Schulferien', iso:isoDate};
           txt.innerHTML = `${ico('beach')} ${esc(ferien.name || 'Schulferien')} (BW)`;
           el.classList.remove('hidden');
           return;
@@ -4939,89 +4956,238 @@ async function checkHolidaysAndVacations(isoDate) {
   } catch(e) {}
 }
 
-// Nutzt exakt dieselbe Trend-Logik wie der Produkt-Prognose-Chart im Analyse-Tab
-// (lineare Regression per kleinster Quadrate + gleitender Durchschnitt), aber
-// begrenzt auf die letzten 10 Markttage des jeweiligen Wochentags — wie gewünscht.
-function forecastNextValue(day, catid, name) {
-  let pool = day ? rawHistory.filter(o => !o.deleted && o.weekday === day) : rawHistory.filter(o => !o.deleted);
-  pool = pool.slice(0, 10); // letzte 10 Märkte
-  if (pool.length < 3) return null;
-  const vals = pool.slice().reverse().map(o => {            // älteste zuerst
-    const it = (o.items || []).find(x => x.catid === catid && x.name === name);
-    return it ? (it.bestellen || 0) : 0;
-  });
-  const n = vals.length, nz = vals.filter(v => v > 0);
-  if (nz.length < 2 || nz.length / n < 0.3) return null;     // zu selten bestellt -> keine Empfehlung
-  const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
-  const cap = med(nz) * 1.75;                                // einmalige Spitzen kappen
-  const v = vals.map(x => Math.min(x, cap));
-  let level = v[0];                                          // exponentielle Glättung: Neueres zählt mehr
-  v.forEach((x, i) => { if (i) level = 0.45 * x + 0.55 * level; });
-  const r = v.slice(-6), m = r.length, xm = (m - 1) / 2, ym = r.reduce((a, b) => a + b, 0) / m;
-  let num = 0, den = 0;
-  r.forEach((y, x) => { num += (x - xm) * (y - ym); den += (x - xm) ** 2; });
-  const slope = den ? num / den : 0;                         // Trend der letzten 6, nur halb gewichtet
-  const recent = vals.slice(-5);
-  let f = 0.6 * (level + 0.5 * slope) + 0.4 * med(recent);   // plus Median als Anker
-  f = Math.min(Math.max(f, Math.min(...recent) * 0.8), Math.max(...recent) * 1.2); // im Rahmen bleiben
-  const value = Math.round(f);
-  if (value <= 0) return null;
-  const rel = ym > 0 ? slope / ym : 0;
-  return { value, dir: rel > 0.08 ? 'up' : rel < -0.08 ? 'down' : 'flat', slope, n };
+// ═══════════════════════════════════════════
+//  EMPFEHLUNG (Bestell-Hinweis pro Artikel)
+//  - Basis: letzte 10 Märkte des Wochentags, nur Wochen MIT Bestellung bestimmen die Menge
+//  - Zusätze: Vorjahres-Saison, Wetter (Faustregel), Feiertag/Ferien (nur Unsicherheit),
+//    aktueller Bestand (nur wenn eingetragen)
+//  - Sicherheit in %: Trefferquote der Methode in den letzten Märkten + Schwankung + Datenmenge
+//  - Ergebnisse werden zwischengespeichert (Cache wird bei Änderung der Historie geleert)
+// ═══════════════════════════════════════════
+const TREND_PCT = 0.10;          // ab ±10 % gilt ein Trend als steigend/fallend (überall gleich)
+const TREND_STRONG = 0.25;       // ab ±25 % „stark" (Doppelpfeil)
+const FORECAST_USE_WEATHER = true;
+const orderCtx = { weather: null, holiday: null, holidayIso: '' };   // wird beim Tagwechsel gefüllt
+
+const _ordIdx = new WeakMap();
+function _orderItem(o, catid, name) {
+  let e = _ordIdx.get(o);
+  if (!e || e.items !== o.items || e.len !== (o.items || []).length) {
+    const map = new Map();
+    (o.items || []).forEach(it => { const k = it.catid + '|' + it.name; if (!map.has(k)) map.set(k, it); });
+    e = { items: o.items, len: (o.items || []).length, map };
+    _ordIdx.set(o, e);
+  }
+  return e.map.get(catid + '|' + name);
 }
 
-// Durchschnittlicher Lagerbestand (Bestand-Spalte) über die letzten 10 Märkte
-// des gewählten Wochentags — bewusst separat von der Bestellempfehlung, da
-// Bestand eine Lagerkennzahl ist und kein Trendwert.
-function avgBestandLast10(day, catid, name) {
-  let pool = day ? rawHistory.filter(o => !o.deleted && o.weekday === day) : rawHistory.filter(o => !o.deleted);
-  pool = pool.slice(0, 10);
-  if (!pool.length) return 0;
+let _fcSig = '';
+const _fcPools = new Map(), _fcCache = new Map();
+function _fcCheck() {
+  let del = 0, ed = '';
+  for (const o of rawHistory) { if (o.deleted) del++; if (o.editedAt && o.editedAt > ed) ed = o.editedAt; }
+  const sig = rawHistory.length + '|' + del + '|' + ed + '|' + (rawHistory[0] ? rawHistory[0].savedAt : '');
+  if (sig !== _fcSig) { _fcSig = sig; _fcPools.clear(); _fcCache.clear(); }
+}
+function _fcPool(day) {
+  const k = day || '*';
+  let p = _fcPools.get(k);
+  if (!p) { p = rawHistory.filter(o => !o.deleted && (!day || o.weekday === day)); _fcPools.set(k, p); }
+  return p;
+}
+
+const _med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+
+// vals: älteste zuerst, 0 = in dem Markt nicht bestellt
+function _predictCore(vals) {
+  const n = vals.length;
+  const nz = vals.filter(v => v > 0);
+  if (n < 3 || nz.length < 2 || nz.length / n < 0.3) return null;     // zu selten bestellt → keine Empfehlung
+  const cap = _med(nz) * 1.75;                                         // einmalige Spitzen kappen
+  const sz = nz.map(x => Math.min(x, cap));                            // Menge nur aus Wochen mit Bestellung (Nullen verfälschen sie sonst)
+  let level = sz[0];
+  sz.forEach((x, i) => { if (i) level = 0.45 * x + 0.55 * level; });  // Neueres zählt mehr
+  const r = sz.slice(-6), m = r.length, xm = (m - 1) / 2, ym = r.reduce((a, b) => a + b, 0) / m;
+  let num = 0, den = 0;
+  r.forEach((y, x) => { num += (x - xm) * (y - ym); den += (x - xm) ** 2; });
+  const slope = den ? num / den : 0;
+  const recent = sz.slice(-5);
+  let f = 0.6 * (level + 0.5 * slope) + 0.4 * _med(recent);            // Trend nur halb, Median als Anker
+  f = Math.min(Math.max(f, Math.min(...recent) * 0.8), Math.max(...recent) * 1.2);
+  return { raw: f, value: Math.round(f), slope, rel: ym > 0 ? slope / ym : 0 };
+}
+
+function _freq(vals) {                       // wie oft bestellt (neuere Märkte zählen mehr)
+  let w = 1, sw = 0, s = 0;
+  for (let i = vals.length - 1; i >= 0; i--) { sw += w; if (vals[i] > 0) s += w; w *= 0.85; }
+  return sw ? s / sw : 0;
+}
+
+function _confidence(vals) {
+  const n = vals.length, nz = vals.filter(v => v > 0);
+  const p = _freq(vals);
+  const last = nz.slice(-8), mean = last.reduce((a, b) => a + b, 0) / last.length;
+  const sd = Math.sqrt(last.reduce((a, b) => a + (b - mean) ** 2, 0) / last.length);
+  const cv = mean > 0 ? sd / mean : 1;
+  const stab = 1 / (1 + cv);
+  // Hätte dieselbe Methode die letzten Märkte (mit Bestellung) richtig getroffen? (±1 Stk. oder ±20 %)
+  let tests = 0, hits = 0;
+  for (let t = Math.max(3, n - 5); t < n; t++) {
+    const act = vals[t]; if (!(act > 0)) continue;
+    const pr = _predictCore(vals.slice(0, t)); if (!pr) continue;
+    tests++; if (Math.abs(pr.value - act) <= Math.max(1, act * 0.2)) hits++;
+  }
+  const hit = tests >= 3 ? hits / tests : null;
+  const data = Math.min(1, nz.length / 8);
+  const quality = hit !== null ? 0.55 * hit + 0.45 * stab : 0.9 * stab;
+  return { pct: 100 * quality * (0.55 + 0.45 * p) * (0.6 + 0.4 * data), p, cv, hit, tests, hits, nz: nz.length, n };
+}
+
+function avgBestandLast10(day, catid, name) {     // Ø Bestand (nur Märkte mit eingetragenem Bestand)
+  _fcCheck();
+  const pool = _fcPool(day).slice(0, 10);
   let sum = 0, count = 0;
-  pool.forEach(o => {
-    const it = (o.items || []).find(x => x.catid === catid && x.name === name);
-    if (it && it.bestand > 0) { sum += it.bestand; count++; }
-  });
+  pool.forEach(o => { const it = _orderItem(o, catid, name); if (it && it.bestand > 0) { sum += it.bestand; count++; } });
   return count ? sum / count : 0;
 }
 
-function updateAvgHints() {
-  document.querySelectorAll('#main .item').forEach(itemEl => {
-    const catid = itemEl.dataset.catid;
-    const name  = itemEl.dataset.name;
-    const forecast = forecastNextValue(orderDay, catid, name);
-    const avgBst    = avgBestandLast10(orderDay, catid, name);
-    let hintEl = itemEl.querySelector('.item-avg-hint');
+function _baseForecast(day, catid, name) {
+  _fcCheck();
+  const key = 'B|' + (day || '*') + '|' + catid + '|' + name;
+  if (_fcCache.has(key)) return _fcCache.get(key);
+  let res = null;
+  const pool = _fcPool(day).slice(0, 10);
+  if (pool.length >= 3) {
+    const vals = pool.slice().reverse().map(o => { const it = _orderItem(o, catid, name); return it ? (it.bestellen || 0) : 0; });
+    const core = _predictCore(vals);
+    if (core && core.value > 0) res = { ...core, conf: _confidence(vals), avgBst: avgBestandLast10(day, catid, name) };
+  }
+  _fcCache.set(key, res);
+  return res;
+}
 
-    if (!forecast && avgBst <= 0) {
-      if (hintEl) hintEl.remove();
-      return;
-    }
-
-    const fmt = v => v % 1 === 0 ? String(v) : v.toFixed(1);
-    const parts = [];
-    if (avgBst > 0) parts.push(`Bestand Ø ${fmt(avgBst)}`);
-
-    let html;
-    if (forecast && forecast.value > 0) {
-      const arrow = forecast.dir === 'up' ? ' ↑' : forecast.dir === 'down' ? ' ↓' : '';
-      html = `<span class="hint-tag">Empfehlung</span> <span class="hint-${forecast.dir}">${forecast.value} Stk.${arrow}</span>`
-           + (parts.length ? ` · ${parts.join(' · ')}` : '');
-    } else if (parts.length) {
-      html = parts.join(' · ');
-    } else {
-      if (hintEl) hintEl.remove();
-      return;
-    }
-
-    if (hintEl) { hintEl.innerHTML = html; }
-    else {
-      hintEl = document.createElement('div');
-      hintEl.className = 'item-avg-hint';
-      hintEl.innerHTML = html;
-      itemEl.appendChild(hintEl);
-    }
+// Vorjahr: wie hat sich die Bestellmenge von „vor ~10 Wochen" zu „diesem Zeitpunkt" im Vorjahr verändert?
+function _seasonFactor(day, catid, name, iso) {
+  const t = iso ? Date.parse(iso + 'T12:00:00') : Date.now();
+  if (!isFinite(t)) return null;
+  _fcCheck();
+  const key = 'S|' + (day || '*') + '|' + (iso || 'heute') + '|' + catid + '|' + name;
+  if (_fcCache.has(key)) return _fcCache.get(key);
+  const D = 864e5, ly = t - 365 * D, T = [], R = [];
+  _fcPool(day).forEach(o => {
+    const ts = Date.parse(o.savedAt); if (!isFinite(ts)) return;
+    const d = ts - ly, it = _orderItem(o, catid, name), v = it ? (it.bestellen || 0) : 0;
+    if (Math.abs(d) <= 17 * D) T.push(v);
+    else if (d < -17 * D && d > -80 * D) R.push(v);
   });
+  let res = null;
+  if (T.length >= 2 && R.length >= 4) {
+    const mT = T.reduce((a, b) => a + b, 0) / T.length, mR = R.reduce((a, b) => a + b, 0) / R.length;
+    if (mR > 0) res = { factor: Math.min(1.4, Math.max(0.7, mT / mR)) };
+  }
+  _fcCache.set(key, res);
+  return res;
+}
+
+// Faustregel (nicht aus Daten gelernt): Hitze → Beeren/Obst/Getränke, Kälte → Kohl/Wurzeln; viel Regen → etwas weniger
+const _HOT_CATS = new Set(['beeren', 'steinobst', 'melonen', 'saefte']);
+const _COLD_CATS = new Set(['kohl', 'wurzel']);
+function _weatherFactor(catid, iso) {
+  if (!FORECAST_USE_WEATHER) return null;
+  const w = orderCtx.weather;
+  if (!w || w.iso !== iso || typeof w.tmax !== 'number') return null;
+  let f = 1;
+  if (_HOT_CATS.has(catid)) { if (w.tmax >= 28) f *= 1.10; else if (w.tmax >= 24) f *= 1.05; else if (w.tmax <= 5) f *= 0.92; }
+  else if (_COLD_CATS.has(catid)) { if (w.tmax <= 5) f *= 1.05; else if (w.tmax >= 28) f *= 0.95; }
+  if (w.rain >= 5) f *= 0.96;
+  return Math.abs(f - 1) < 0.005 ? null : f;
+}
+
+function forecastNextValue(day, catid, name, bestand) {
+  const base = _baseForecast(day, catid, name);
+  if (!base) return null;
+  const iso = orderDate || '';
+  let f = base.raw, pct = base.conf.pct;
+  const notes = [];
+  const fmtPct = x => (x >= 0 ? '+' : '') + Math.round(x * 100) + ' %';
+
+  const sea = _seasonFactor(day, catid, name, iso);
+  if (sea) {
+    const adj = 1 + 0.5 * (sea.factor - 1);               // Vorjahr nur halb gewichtet
+    f *= adj;
+    if (Math.abs(adj - 1) >= 0.03) notes.push('Saison ' + fmtPct(adj - 1));
+  }
+  const wf = _weatherFactor(catid, iso);
+  if (wf) { f *= wf; pct -= 2; notes.push('Wetter ' + fmtPct(wf - 1)); }
+
+  const h = orderCtx.holiday;
+  if (h && h.iso === iso) {
+    pct -= h.type === 'Feiertag' ? 15 : 8;
+    notes.push(h.type + ' – Abweichung möglich');
+  }
+
+  let usedBestand = false;
+  if (bestand > 0 && base.avgBst > 0) {                   // nur wenn Bestand eingetragen UND früher Bestand erfasst wurde
+    f += Math.max(-f, Math.min(f, base.avgBst - bestand));
+    pct -= 5; usedBestand = true;
+    notes.push('Bestand ' + bestand + ' eingerechnet');
+  }
+
+  const value = Math.max(0, Math.round(f));
+  return {
+    value, usedBestand,
+    dir: base.rel > TREND_PCT ? 'up' : base.rel < -TREND_PCT ? 'down' : 'flat',
+    conf: Math.round(Math.min(95, Math.max(10, pct))),
+    notes, info: base.conf
+  };
+}
+
+let _hintTimers = new WeakMap();
+function scheduleHintUpdate(itemEl) {
+  if (!itemEl) return;
+  clearTimeout(_hintTimers.get(itemEl));
+  _hintTimers.set(itemEl, setTimeout(() => updateAvgHintFor(itemEl), 250));
+}
+
+function updateAvgHintFor(itemEl) {
+  const catid = itemEl.dataset.catid, name = itemEl.dataset.name;
+  const bestand = parseFloat(itemEl.querySelector('.qty-input')?.value) || 0;
+  const forecast = forecastNextValue(orderDay, catid, name, bestand);
+  const avgBst = avgBestandLast10(orderDay, catid, name);
+  let hintEl = itemEl.querySelector('.item-avg-hint');
+
+  const fmt = v => v % 1 === 0 ? String(v) : v.toFixed(1);
+  const parts = [];
+  if (avgBst > 0) parts.push(`Bestand Ø ${fmt(avgBst)}`);
+
+  let html = '';
+  if (forecast) {
+    const arrow = forecast.dir === 'up' ? ' ↑' : forecast.dir === 'down' ? ' ↓' : '';
+    const cls = forecast.conf >= 75 ? 'conf-high' : forecast.conf >= 50 ? 'conf-mid' : 'conf-low';
+    const i = forecast.info;
+    html = `<span class="hint-tag">Empfehlung</span> <span class="hint-${forecast.dir}">${forecast.value} Stk.${arrow}</span>`
+         + ` <span class="hint-conf ${cls}">${forecast.conf} % sicher</span>`;
+    const notes = forecast.notes.slice();
+    if (i.p < 0.8) notes.unshift(`bestellt in ${i.nz} von ${i.n} Märkten`);
+    if (notes.length) html += ` <span class="hint-note">· ${notes.join(' · ')}</span>`;
+    if (parts.length) html += ` · ${parts.join(' · ')}`;
+  } else if (parts.length) {
+    html = parts.join(' · ');
+  }
+
+  if (!html) { if (hintEl) hintEl.remove(); return; }
+  if (hintEl) { hintEl.innerHTML = html; }
+  else {
+    hintEl = document.createElement('div');
+    hintEl.className = 'item-avg-hint';
+    hintEl.innerHTML = html;
+    itemEl.appendChild(hintEl);
+  }
+}
+
+function updateAvgHints() {
+  _fcCheck();
+  document.querySelectorAll('#main .item').forEach(updateAvgHintFor);
 }
 
 // ═══════════════════════════════════════════
@@ -5090,8 +5256,8 @@ function buildExtAvgMap(day) {
     let trend = 'flat';
     if (avgOld && avgOld[k] != null) {
       const pct = (avgBest - avgOld[k]) / (avgOld[k]||1);
-      if      (pct >  0.12) trend = 'up';
-      else if (pct < -0.12) trend = 'down';
+      if      (pct >  TREND_PCT) trend = 'up';
+      else if (pct < -TREND_PCT) trend = 'down';
     }
     res[k] = {avgBestellen: avgBest, trend};
   });
@@ -5101,10 +5267,10 @@ function buildExtAvgMap(day) {
 function getArrow(current, avg) {
   if (!avg) return null;
   const pct = (current - avg) / avg;
-  if      (pct >=  0.25) return {cls:'up2',   sym:'↑↑'};
-  else if (pct >=  0.08) return {cls:'up1',   sym:'↗'};
-  else if (pct <= -0.25) return {cls:'down2', sym:'↓↓'};
-  else if (pct <= -0.08) return {cls:'down1', sym:'↘'};
+  if      (pct >=  TREND_STRONG) return {cls:'up2',   sym:'↑↑'};
+  else if (pct >=  TREND_PCT)    return {cls:'up1',   sym:'↗'};
+  else if (pct <= -TREND_STRONG) return {cls:'down2', sym:'↓↓'};
+  else if (pct <= -TREND_PCT)    return {cls:'down1', sym:'↘'};
   else                   return {cls:'even',  sym:'→'};
 }
 
@@ -5360,6 +5526,7 @@ function onQty(inp, isBestell) {
     inp.addEventListener('animationend', () => inp.classList.remove('qty-pop'), {once:true});
   }
   updateSummary();
+  if (!isBestell) scheduleHintUpdate(inp.closest('.item'));
   scheduleAutosave();
   markDirty();
 }
@@ -5412,19 +5579,23 @@ async function loadMiniWeather(day, isoDate) {
     const data = await resp.json();
     if (reqId !== _miniWeatherReqId) return; // veraltete Anfrage (Tag wurde inzwischen gewechselt)
 
+    if (orderCtx.holidayIso !== isoDate) checkHolidaysAndVacations(isoDate).catch(() => {});
     const dayIdx = data.daily.time.indexOf(isoDate);
-    if (dayIdx === -1) { chip.classList.add('hidden'); return; }
+    if (dayIdx === -1) { chip.classList.add('hidden'); orderCtx.weather = null; updateAvgHints(); return; }
 
     const code  = data.daily.weathercode[dayIdx];
     const tmax  = data.daily.temperature_2m_max[dayIdx];
     const rain  = data.daily.precipitation_sum[dayIdx];
     const icon  = ico(WMO_ICON[code] || 'partly');
+    orderCtx.weather = {iso: isoDate, tmax, rain: rain || 0, code};
+    updateAvgHints();
 
     chip.innerHTML = `<span class="dbw-icon">${icon}</span>${Math.round(tmax)}°${rain > 0 ? `<span class="dbw-rain">· ${rain.toFixed(1)}mm</span>` : ''}`;
     chip.classList.remove('hidden');
     chip.onclick = () => loadWeatherAndHolidays(day, isoDate);
   } catch(e) {
     chip.classList.add('hidden');
+    orderCtx.weather = null;
   }
 }
 
