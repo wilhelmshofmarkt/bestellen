@@ -9092,96 +9092,412 @@ async function confirmBauerDate() {
 //  App sichtbar, blenden nach 5 Sekunden sanft aus.
 //  Fällt bei Fehlern/keinem Netz auf eine dezente Saison-Optik zurück.
 // ═══════════════════════════════════════════
-function seasonalFxFallback() {
-  const month = new Date().getMonth();
-  if (month === 11 || month === 0 || month === 1) {
-    return { emojis: ['snow'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
-  }
-  if (month >= 2 && month <= 4) {
-    return { emojis: ['flower'], count: 10, minSize: 12, maxSize: 18, minDur: 8, maxDur: 14 };
-  }
-  if (month >= 5 && month <= 7) {
-    return { emojis: ['sparkle','sun'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
-  }
-  return { emojis: ['autumn'], count: 12, minSize: 12, maxSize: 18, minDur: 7, maxDur: 12 };
+// ═══════════════════════════════════════════
+//  WETTER-AKZENTE – Canvas-Engine (ein Canvas, eine rAF-Schleife, keine Abhängigkeiten)
+//  Layer: sun, clouds, fog, rain, snow, leaves/petals, lightning, tint
+// ═══════════════════════════════════════════
+const wxRand = (a, b) => a + Math.random() * (b - a);
+const wxPick = arr => arr[Math.floor(Math.random() * arr.length)];
+const wxSmooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function wxSprite(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h); return c;
 }
 
-function weatherFxByCode(code) {
-  if (code === 0 || code === 1) {
-    return { emojis: ['sun','sparkle'], count: 8, minSize: 8, maxSize: 14, minDur: 9, maxDur: 15 };
-  }
-  if (code === 2) {
-    return { emojis: ['cloudsun'], count: 9, minSize: 12, maxSize: 18, minDur: 9, maxDur: 15 };
-  }
-  if (code === 3) {
-    return { emojis: ['cloud'], count: 10, minSize: 14, maxSize: 20, minDur: 9, maxDur: 15 };
-  }
-  if (code === 45 || code === 48) {
-    return { emojis: ['fog'], count: 9, minSize: 16, maxSize: 22, minDur: 10, maxDur: 16 };
-  }
-  if ([51,53,55,61,63,65,80,81,82].includes(code)) {
-    return { emojis: ['rain','drop'], count: 16, minSize: 9, maxSize: 15, minDur: 5, maxDur: 9 };
-  }
-  if ([71,73,75].includes(code)) {
-    return { emojis: ['snow'], count: 14, minSize: 10, maxSize: 18, minDur: 7, maxDur: 13 };
-  }
-  if ([95,96,99].includes(code)) {
-    return { emojis: ['thunder'], count: 10, minSize: 14, maxSize: 20, minDur: 6, maxDur: 10 };
-  }
-  return seasonalFxFallback();
+// ── Himmel-Tönung (sehr dezent) ──
+function wxTint(W, H, o) {
+  return { draw(c, t, dt, e) {
+    const g = c.createLinearGradient(0, 0, 0, H * (o.reach || 0.7));
+    g.addColorStop(0, `rgba(${o.rgb},${o.a * e})`); g.addColorStop(1, `rgba(${o.rgb},0)`);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  } };
 }
 
-async function weatherFxConfigForTomorrow() {
+// ── Sonne: Scheibe, Korona, Linsenreflexe, Staubflimmern ──
+function wxSun(W, H, o = {}) {
+  const sx = W * 0.8, sy = Math.min(H * 0.11, 120) + 24, R = Math.min(W, H) * 0.07;
+  const cx = W / 2, cy = H / 2, dx = cx - sx, dy = cy - sy;
+  const k = o.strength == null ? 1 : o.strength;
+  const motes = Array.from({ length: Math.round((W < 600 ? 16 : 28)) }, () => ({
+    x: wxRand(0, W), y: wxRand(0, H * 0.8), r: wxRand(.6, 1.7), v: wxRand(5, 14), ph: wxRand(0, 6.28), f: wxRand(.8, 2) }));
+  const ghosts = [[.28, .018, .10], [.52, .045, .06], [.78, .028, .09], [1.15, .07, .05], [1.55, .035, .08]];
+  return { draw(c, t, dt, e) {
+    const a = e * k, br = 1 + Math.sin(t * 1.3) * 0.015;
+    // warmes Licht aus der Ecke
+    let g = c.createRadialGradient(sx, sy, 0, sx, sy, H * .5);
+    g.addColorStop(0, `rgba(255,214,150,${.22 * a})`); g.addColorStop(.25, `rgba(255,208,140,${.12 * a})`); g.addColorStop(.55, `rgba(255,200,130,${.045 * a})`); g.addColorStop(.8, `rgba(255,196,120,${.012 * a})`); g.addColorStop(1, 'rgba(255,196,120,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    // Korona
+    g = c.createRadialGradient(sx, sy, R * .6, sx, sy, R * 7 * br);
+    g.addColorStop(0, `rgba(255,240,200,${.55 * a})`); g.addColorStop(.18, `rgba(255,214,140,${.20 * a})`);
+    g.addColorStop(.5, `rgba(255,190,110,${.05 * a})`); g.addColorStop(1, 'rgba(255,190,110,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R * 7 * br, 0, 7); c.fill();
+    // Linsenreflexe entlang der Achse Sonne → Bildmitte
+    ghosts.forEach(([p, s, al], i) => {
+      const gx = sx + dx * p * 1.9, gy = sy + dy * p * 1.9, gr = Math.min(W, H) * s * 2.2;
+      const gg = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      const col = i % 2 ? '170,215,255' : '255,225,170';
+      gg.addColorStop(0, `rgba(${col},${al * .5 * a})`); gg.addColorStop(.75, `rgba(${col},${al * a})`); gg.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.fill();
+      if (i === 1 || i === 3) { c.strokeStyle = `rgba(${col},${al * .9 * a})`; c.lineWidth = 1.2; c.beginPath(); c.arc(gx, gy, gr * 1.05, 0, 7); c.stroke(); }
+    });
+    c.restore();
+    // Scheibe
+    g = c.createRadialGradient(sx, sy, 0, sx, sy, R);
+    g.addColorStop(0, `rgba(255,255,248,${a})`); g.addColorStop(.72, `rgba(255,246,208,${a})`); g.addColorStop(1, `rgba(255,226,150,${a * .0})`);
+    c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R, 0, 7); c.fill();
+    // Staub im Gegenlicht
+    c.fillStyle = '#fff6dc';
+    motes.forEach(m => {
+      m.y -= m.v * dt; m.x += Math.sin(t * m.f + m.ph) * 6 * dt;
+      if (m.y < -4) { m.y = H * .8; m.x = wxRand(0, W); }
+      const d = Math.hypot(m.x - sx, m.y - sy) / Math.max(W, H);
+      const tw = .5 + .5 * Math.sin(t * m.f * 2 + m.ph);
+      c.globalAlpha = Math.max(0, (.55 - d * .6)) * tw * a;
+      c.beginPath(); c.arc(m.x, m.y, m.r, 0, 7); c.fill();
+    });
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Wolken (aus vielen weichen Puffs, flache Unterseite, Schattierung) ──
+function wxCloudSprite(w, h, dark) {
+  return wxSprite(w, h, c => {
+    const puffs = [], n = 24;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), bell = Math.sin(Math.PI * u);
+      puffs.push([w * (.1 + .8 * u + wxRand(-.03, .03)), h * .64 - bell * h * .2 * wxRand(.6, 1.2) + wxRand(-4, 4), h * (.16 + .22 * bell * wxRand(.7, 1.1))]);
+    }
+    for (let i = 0; i < 9; i++) puffs.push([w * wxRand(.28, .72), h * wxRand(.3, .46), h * wxRand(.15, .26)]);
+    puffs.forEach(([x, y, r]) => {
+      const g = c.createRadialGradient(x, y, r * .1, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.6, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    });
+    c.globalCompositeOperation = 'source-atop';
+    const g = c.createLinearGradient(0, h * .18, 0, h * .82);
+    if (dark) { g.addColorStop(0, 'rgba(128,136,150,.8)'); g.addColorStop(1, 'rgba(34,40,52,.97)'); }
+    else { g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.55, 'rgba(205,215,228,.35)'); g.addColorStop(1, 'rgba(125,140,160,.7)'); }
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'destination-out';
+    const m = c.createLinearGradient(0, h * .66, 0, h * .84);
+    m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    c.fillStyle = m; c.fillRect(0, 0, w, h);
+  });
+}
+function wxClouds(W, H, o) {
+  const sprites = [0, 1, 2].map(() => wxCloudSprite(460, 190, o.dark));
+  const list = Array.from({ length: o.n }, (_, i) => {
+    const s = wxRand(.9, 1.7) * (W < 600 ? .85 : 1.1);
+    return { sp: wxPick(sprites), s, x: wxRand(-120, W - 120), y: wxRand(-10, H * (o.maxY || .34)) , v: wxRand(6, 16) * (o.dark ? 1.5 : 1) , a: wxRand(.6, 1) * (o.alpha || 1) };
+  }).sort((a, b) => a.s - b.s);
+  return { draw(c, t, dt, e) {
+    list.forEach(cl => {
+      cl.x += cl.v * dt;
+      c.globalAlpha = cl.a * e;
+      c.drawImage(cl.sp, cl.x, cl.y, 460 * cl.s, 190 * cl.s);
+    });
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Nebel ──
+function wxFog(W, H) {
+  const sheet = wxSprite(1000, 320, c => {
+    for (let i = 0; i < 46; i++) {
+      const x = wxRand(0, 1000), y = wxRand(80, 250), r = wxRand(70, 150);
+      for (const ox of [0, -1000, 1000]) {
+        const g = c.createRadialGradient(x + ox, y, 0, x + ox, y, r);
+        g.addColorStop(0, 'rgba(205,212,222,.42)'); g.addColorStop(1, 'rgba(205,212,222,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x + ox, y, r, 0, 7); c.fill();
+      }
+    }
+  });
+  const rows = [{ y: H * .28, sc: 1.6, v: 9, a: .8 }, { y: H * .50, sc: 1.9, v: -14, a: .85 }, { y: H * .72, sc: 2.2, v: 20, a: .9 }];
+  rows.forEach(r => r.x = wxRand(0, 1000));
+  return { draw(c, t, dt, e) {
+    rows.forEach(r => {
+      r.x = (r.x + r.v * dt + 1000 * r.sc) % (1000 * r.sc);
+      const w = 1000 * r.sc, h = 320 * r.sc;
+      c.globalAlpha = r.a * e;
+      for (let x = -r.x; x < W; x += w) c.drawImage(sheet, x, r.y - h / 2, w, h);
+    });
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Regen: Streifen in 3 Tiefen, Spritzer am unteren Rand ──
+function wxRain(W, H, o = {}) {
+  const heavy = o.heavy ? 1.55 : 1, mob = W < 600 ? .75 : 1;
+  const ang = .2; // ~11° Wind
+  const L = [
+    { n: 110, len: 15, sp: 720, w: .9, a: .34, land: [60, 150] },
+    { n: 80, len: 26, sp: 1050, w: 1.2, a: .48, land: [22, 70] },
+    { n: 40, len: 42, sp: 1500, w: 1.8, a: .62, land: [0, 22] }
+  ].map(l => ({ ...l, n: Math.round(l.n * heavy * mob), d: [] }));
+  L.forEach(l => { for (let i = 0; i < l.n; i++) l.d.push({ x: wxRand(-60, W + 60), y: wxRand(-H, H), land: H - wxRand(l.land[0], l.land[1]), sp: l.sp * wxRand(.9, 1.1) }); });
+  const splashes = [];
+  return { draw(c, t, dt, e) {
+    const vx = Math.sin(ang), vy = Math.cos(ang);
+    L.forEach((l, li) => {
+      const active = Math.floor(l.n * e);
+      c.strokeStyle = `rgba(150,172,204,${l.a})`; c.lineWidth = l.w; c.lineCap = 'round';
+      c.beginPath();
+      for (let i = 0; i < active; i++) {
+        const d = l.d[i];
+        d.x += vx * d.sp * dt; d.y += vy * d.sp * dt;
+        if (d.y >= d.land) {
+          if (li > 0 && splashes.length < 70) {
+            const n = li === 2 ? 3 : 2;
+            for (let k = 0; k < n; k++) splashes.push({ x: d.x, y: d.land, vx: wxRand(-55, 55), vy: -wxRand(60, 150) * (li === 2 ? 1 : .7), life: 0, max: wxRand(.25, .4), r: 0, ring: k === 0, big: li === 2 });
+          }
+          d.x = wxRand(-60, W + 60); d.y = -wxRand(10, 200); d.land = H - wxRand(l.land[0], l.land[1]);
+          continue;
+        }
+        const k = l.len / d.sp * 60 / 60;
+        c.moveTo(d.x, d.y); c.lineTo(d.x - vx * l.len, d.y - vy * l.len);
+      }
+      c.stroke();
+    });
+    // Spritzer
+    c.fillStyle = 'rgba(150,172,204,.75)'; c.strokeStyle = 'rgba(150,172,204,.55)'; c.lineWidth = 1;
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i]; s.life += dt;
+      if (s.life > s.max) { splashes.splice(i, 1); continue; }
+      const p = s.life / s.max;
+      if (s.ring) {
+        c.globalAlpha = (1 - p) * .6; c.beginPath(); c.ellipse(s.x, s.y, 2 + p * (s.big ? 11 : 7), (2 + p * (s.big ? 11 : 7)) * .35, 0, 0, 7); c.stroke();
+      }
+      s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      c.globalAlpha = (1 - p) * .8; c.beginPath(); c.arc(s.x, s.y, s.big ? 1.3 : .9, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Schnee: 3 Tiefen, weiche Flocken + echte Kristalle, Schlingerbewegung ──
+function wxSnow(W, H) {
+  const soft = size => wxSprite(size, size, (c, w) => {
+    const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.38, 'rgba(255,255,255,.95)'); g.addColorStop(.62, 'rgba(196,212,234,.6)'); g.addColorStop(1, 'rgba(180,200,228,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, w);
+  });
+  const crystal = () => wxSprite(64, 64, c => {
+    c.translate(32, 32); c.lineCap = 'round';
+    for (const pass of [0, 1]) for (let i = 0; i < 6; i++) {
+      c.strokeStyle = pass ? 'rgba(255,255,255,.98)' : 'rgba(140,165,200,.7)'; const wd = pass ? 0 : 1.8; c.lineWidth = 2.2 + wd;
+      c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -26); c.stroke();
+      c.lineWidth = 1.6 + wd;
+      [[-11, 8], [-18, 6]].forEach(([y, l]) => { c.beginPath(); c.moveTo(0, y); c.lineTo(-l * .8, y - l); c.moveTo(0, y); c.lineTo(l * .8, y - l); c.stroke(); });
+    }
+  });
+  const sSoft = soft(48), sCry = [crystal(), crystal()];
+  const mob = W < 600 ? .7 : 1;
+  const layers = [
+    { n: 80, size: [2.4, 4], v: [26, 44], a: .8, amp: [8, 20], blur: false },
+    { n: 46, size: [5, 8.5], v: [48, 74], a: .95, amp: [14, 34], blur: false },
+    { n: 16, size: [13, 22], v: [95, 140], a: .95, amp: [22, 50], blur: true }
+  ].map(l => {
+    l.n = Math.round(l.n * mob); l.d = [];
+    for (let i = 0; i < l.n; i++) l.d.push({ x: wxRand(0, W), y: wxRand(-H * .2, H), s: wxRand(...l.size), v: wxRand(...l.v), amp: wxRand(...l.amp), f: wxRand(.5, 1.3), f2: wxRand(1.7, 3), ph: wxRand(0, 6.28), rot: wxRand(0, 6.28), rv: wxRand(-.6, .6), cry: !l.blur ? false : Math.random() < .5, spr: wxPick(sCry) });
+    return l;
+  });
+  return { draw(c, t, dt, e) {
+    layers.forEach(l => {
+      l.d.forEach(d => {
+        d.y += d.v * dt; d.rot += d.rv * dt;
+        if (d.y > H + 20) { d.y = -20; d.x = wxRand(0, W); }
+        const x = d.x + Math.sin(t * d.f + d.ph) * d.amp + Math.sin(t * d.f2 + d.ph) * d.amp * .25 + t * 10;
+        const xx = ((x % (W + 40)) + W + 40) % (W + 40) - 20;
+        c.globalAlpha = l.a * e;
+        if (d.cry) { c.save(); c.translate(xx, d.y); c.rotate(d.rot); c.drawImage(d.spr, -d.s / 2 * 1.4, -d.s / 2 * 1.4, d.s * 1.4, d.s * 1.4); c.restore(); }
+        else c.drawImage(sSoft, xx - d.s, d.y - d.s, d.s * 2, d.s * 2);
+      });
+    });
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Herbstlaub / Blütenblätter: Kippen (3D-Eindruck), Pendeln, Windböen ──
+function wxLeafSprites(kind) {
+  if (kind === 'petal') {
+    return ['#f6d5dc', '#f2bfcb', '#fbe6ea', '#eeb0bf'].map(col => wxSprite(48, 48, c => {
+      c.translate(24, 24); c.fillStyle = col; c.beginPath(); c.moveTo(0, -20);
+      c.bezierCurveTo(14, -12, 13, 12, 0, 20); c.bezierCurveTo(-13, 12, -14, -12, 0, -20); c.fill();
+      c.strokeStyle = 'rgba(160,70,95,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -16); c.lineTo(0, 16); c.stroke();
+    }));
+  }
+  const cols = ['#b5421c', '#d9822b', '#c9a227', '#8c2f1b', '#a85a1f', '#7d6a1e'];
+  const half = [[0, -1], [.17, -.7], [.46, -.8], [.38, -.4], [.92, -.44], [.62, -.06], [.8, .2], [.3, .22], [.08, .55], [0, .62]];
+  return cols.flatMap((col, i) => [0, 1].map(type => wxSprite(64, 64, c => {
+    c.translate(32, 32); c.scale(26, 26);
+    c.beginPath();
+    if (type === 0) { // Ahorn
+      half.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y));
+      [...half].reverse().forEach(([x, y]) => c.lineTo(-x, y));
+    } else { // Buche/Birke (oval)
+      c.moveTo(0, -1); c.bezierCurveTo(.85, -.5, .8, .4, 0, .78); c.bezierCurveTo(-.8, .4, -.85, -.5, 0, -1);
+    }
+    c.closePath();
+    const g = c.createLinearGradient(-1, -1, 1, 1); g.addColorStop(0, col); g.addColorStop(1, 'rgba(60,25,10,.9)');
+    c.fillStyle = col; c.fill();
+    c.fillStyle = g; c.globalAlpha = .35; c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(50,20,8,.55)'; c.lineWidth = .05;
+    c.beginPath(); c.moveTo(0, -.9); c.lineTo(0, .85); c.stroke();
+    c.lineWidth = .035; c.beginPath();
+    [[-.15, .5], [-.35, .55], [-.55, .5]].forEach(([y, x]) => { c.moveTo(0, y); c.lineTo(x * 1.2, y - .25); c.moveTo(0, y); c.lineTo(-x * 1.2, y - .25); });
+    c.stroke();
+  })));
+}
+function wxLeaves(W, H, o = {}) {
+  const petal = o.kind === 'petal', mob = W < 600 ? .8 : 1;
+  const sprites = wxLeafSprites(o.kind);
+  const n = Math.round((petal ? 40 : 36) * mob);
+  const list = Array.from({ length: n }, () => {
+    const depth = Math.random(); // 0 = fern, 1 = nah
+    const size = (petal ? 16 + depth * 16 : 26 + depth * 34) * (W < 600 ? 1 : 1.2);
+    return { spr: wxPick(sprites), depth, size, x: wxRand(-40, W + 40), y: -size - wxRand(0, H * .55), delay: wxRand(0, 2.2),
+      vy: (petal ? 70 : 110) + depth * (petal ? 90 : 150) + wxRand(-15, 15), sway: wxRand(14, 46) * (.5 + depth), sf: wxRand(.9, 2.1), ph: wxRand(0, 6.28),
+      rot: wxRand(0, 6.28), rv: wxRand(-1.4, 1.4), flip: wxRand(0, 6.28), fv: wxRand(2, 5), };
+  }).sort((a, b) => a.depth - b.depth);
+  return { draw(c, t, dt, e) {
+    const gust = 25 + Math.sin(t * .9) * 22 + Math.max(0, Math.sin(t * .37 + 1)) * 45;
+    list.forEach(l => {
+      if (t < l.delay) return;
+      l.y += l.vy * dt; l.x += gust * (.4 + l.depth * .6) * dt; l.rot += l.rv * dt; l.flip += l.fv * dt;
+      if (l.y > H + l.size) return;
+      const px = l.x + Math.sin(t * l.sf + l.ph) * l.sway;
+      const fl = Math.cos(l.flip), sx = Math.sign(fl || 1) * Math.max(.18, Math.abs(fl));
+      c.save(); c.translate(px, l.y); c.rotate(l.rot * .35 + Math.sin(t * l.sf + l.ph) * .7); c.scale(sx, 1);
+      c.globalAlpha = (.55 + l.depth * .45) * Math.min(1, e + .3) * (.6 + .4 * Math.abs(fl));
+      c.drawImage(l.spr, -l.size / 2, -l.size / 2, l.size, l.size);
+      c.restore();
+    });
+    c.globalAlpha = 1;
+  } };
+}
+
+// ── Gewitter: gezackter Blitz mit Verzweigung + kurzes Aufhellen ──
+function wxLightning(W, H) {
+  const strikes = [{ at: .9 }, { at: 2.7 }, { at: 3.9, small: true }].map(s => ({ ...s, pts: null, br: null }));
+  const bolt = (x1, y1, x2, y2, off, out) => {
+    if (off < 1.6) { out.push([x1, y1, x2, y2]); return; }
+    const mx = (x1 + x2) / 2 + wxRand(-off, off), my = (y1 + y2) / 2 + wxRand(-off * .3, off * .3);
+    bolt(x1, y1, mx, my, off / 2, out); bolt(mx, my, x2, y2, off / 2, out);
+  };
+  const build = s => {
+    const x = wxRand(W * .2, W * .8), yEnd = H * wxRand(s.small ? .25 : .45, s.small ? .4 : .7);
+    s.main = []; bolt(x, -10, x + wxRand(-W * .12, W * .12), yEnd, W * .09, s.main);
+    s.br = [];
+    for (let i = 0; i < 2; i++) {
+      const seg = s.main[Math.floor(wxRand(s.main.length * .25, s.main.length * .75))];
+      bolt(seg[2], seg[3], seg[2] + wxRand(-W * .22, W * .22), seg[3] + H * wxRand(.12, .25), W * .05, s.br);
+    }
+  };
+  // Helligkeitsverlauf: kurzer Doppelblitz, dann Abklingen
+  const env = p => p < 0 ? 0 : p < .07 ? 1 : p < .12 ? .25 : p < .2 ? .9 : Math.max(0, .9 * (1 - (p - .2) / .55));
+  return { draw(c, t, dt, e) {
+    strikes.forEach(s => {
+      const p = (t - s.at) / .7;
+      if (p < 0 || p > 1) return;
+      if (!s.main) build(s);
+      const f = env(p), k = s.small ? .55 : 1;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.fillStyle = `rgba(190,205,255,${.30 * f * k})`; c.fillRect(0, 0, W, H);
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      [[11, .16], [4.5, .38], [1.7, 1]].forEach(([lw, al], i) => {
+        c.strokeStyle = i === 2 ? `rgba(255,255,255,${al * f * k})` : `rgba(175,195,255,${al * f * k})`;
+        c.lineWidth = lw;
+        c.beginPath(); s.main.forEach(([a, b, x, y]) => { c.moveTo(a, b); c.lineTo(x, y); }); c.stroke();
+        c.lineWidth = lw * .55; c.beginPath(); s.br.forEach(([a, b, x, y]) => { c.moveTo(a, b); c.lineTo(x, y); }); c.stroke();
+      });
+      c.restore();
+    });
+  } };
+}
+
+// ── Konfiguration je Wetter-Code (Open-Meteo WMO) ──
+function wxLayersFor(code, month, W, H) {
+  const autumn = month >= 8 && month <= 10, winter = month === 11 || month <= 1, spring = month >= 2 && month <= 4;
+  const L = [];
+  const leaves = () => { if (autumn) L.push(wxLeaves(W, H, { kind: 'leaf' })); };
+  if (code === 0 || code === 1) { L.push(wxSun(W, H)); leaves(); }
+  else if (code === 2) { L.push(wxSun(W, H, { strength: .8 })); L.push(wxClouds(W, H, { n: 4, maxY: .3, alpha: .95 })); leaves(); }
+  else if (code === 3) { L.push(wxTint(W, H, { rgb: '70,78,92', a: .16 })); L.push(wxClouds(W, H, { n: 7, maxY: .36, dark: false, alpha: 1 })); leaves(); }
+  else if (code === 45 || code === 48) { L.push(wxFog(W, H)); leaves(); }
+  else if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+    L.push(wxTint(W, H, { rgb: '42,54,72', a: .20 })); L.push(wxClouds(W, H, { n: 5, maxY: .3, dark: true, alpha: .85 })); L.push(wxRain(W, H));
+  }
+  else if ([71, 73, 75, 77, 85, 86].includes(code)) { L.push(wxTint(W, H, { rgb: '110,132,165', a: .16 })); L.push(wxSnow(W, H)); }
+  else if ([95, 96, 99].includes(code)) {
+    L.push(wxTint(W, H, { rgb: '20,26,40', a: .30 })); L.push(wxClouds(W, H, { n: 7, maxY: .34, dark: true, alpha: 1 }));
+    L.push(wxRain(W, H, { heavy: true })); L.push(wxLightning(W, H));
+  }
+  else { // kein/unklarer Code → Jahreszeit
+    if (winter) L.push(wxSnow(W, H)); else if (spring) L.push(wxLeaves(W, H, { kind: 'petal' }));
+    else if (autumn) L.push(wxLeaves(W, H, { kind: 'leaf' })); else L.push(wxSun(W, H));
+  }
+  return L;
+}
+
+// Engine: rendert alle Layer in einen Canvas. step(dt) zeichnet einen Frame.
+function createWeatherFx(canvas, W, H, dpr, layers) {
+  const c = canvas.getContext('2d');
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  let t = 0;
+  return { step(dt) {
+    t += dt;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const e = wxSmooth(t / .9);
+    layers.forEach(l => { c.save(); l.draw(c, t, dt, e); c.restore(); });
+  }, get time() { return t; } };
+}
+
+async function weatherFxCodeForTomorrow() {
   try {
     const days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const dayName = days[tomorrow.getDay()];
-    const loc = DAY_LOCATIONS[dayName];
-    if (!loc) return seasonalFxFallback();
-    const iso = tomorrow.toISOString().slice(0, 10);
-
+    const loc = DAY_LOCATIONS[days[tomorrow.getDay()]];
+    if (!loc) return null;
+    const iso = _isoLocal(tomorrow);
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`
       + `&daily=weathercode&timezone=Europe%2FBerlin&start_date=${iso}&end_date=${iso}`;
     const res = await fetch(url);
     const data = await res.json();
     const code = data?.daily?.weathercode?.[0];
-    if (typeof code !== 'number') return seasonalFxFallback();
-    return weatherFxByCode(code);
-  } catch (e) {
-    return seasonalFxFallback();
-  }
+    return typeof code === 'number' ? code : null;
+  } catch (e) { return null; }
 }
 
 async function runSeasonalFx() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const container = document.getElementById('seasonal-fx');
   if (!container) return;
-
-  const cfg = await weatherFxConfigForTomorrow();
-  const vw = window.innerWidth;
-
-  for (let i = 0; i < cfg.count; i++) {
-    const el = document.createElement('span');
-    el.className = 'sfx-particle';
-    el.innerHTML = ico(cfg.emojis[Math.floor(Math.random() * cfg.emojis.length)]);
-    const size  = cfg.minSize + Math.random() * (cfg.maxSize - cfg.minSize);
-    const dur   = cfg.minDur  + Math.random() * (cfg.maxDur  - cfg.minDur);
-    const delay = Math.random() * 1.8;
-    const left  = Math.random() * vw;
-    const drift = (Math.random() - 0.5) * 80;
-    const rot   = 120 + Math.random() * 240;
-    el.style.left = left + 'px';
-    el.style.fontSize = size + 'px';
-    el.style.setProperty('--sfx-drift', drift + 'px');
-    el.style.setProperty('--sfx-rot', rot + 'deg');
-    el.style.animationDuration = dur + 's';
-    el.style.animationDelay = delay + 's';
-    container.appendChild(el);
-  }
-
-  setTimeout(() => container.classList.add('fade-out'), 5000);
-  setTimeout(() => { container.innerHTML = ''; container.classList.remove('fade-out'); }, 6300);
+  try {
+    const code = await weatherFxCodeForTomorrow();
+    const W = window.innerWidth, H = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    container.appendChild(canvas);
+    const fx = createWeatherFx(canvas, W, H, dpr, wxLayersFor(code, new Date().getMonth(), W, H));
+    let last = performance.now(), raf = 0, stopped = false;
+    const loop = now => {
+      if (stopped) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      fx.step(dt);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    setTimeout(() => container.classList.add('fade-out'), 5200);
+    setTimeout(() => {
+      stopped = true; cancelAnimationFrame(raf);
+      container.innerHTML = ''; container.classList.remove('fade-out');
+    }, 6600);
+  } catch (e) { console.warn('[Hofmarkt] Wetter-Effekt übersprungen:', e); container.innerHTML = ''; }
 }
 
 // ═══════════════════════
